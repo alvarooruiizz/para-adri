@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0e0c12">
 <title>Para Adri</title>
+<!-- iPhone / iPad: se puede añadir a la pantalla de inicio y se abre como una app, a pantalla completa -->
+<link rel="apple-touch-icon" href="icono.png">
+<link rel="icon" href="icono.png">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Adviento">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..500&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -245,6 +253,19 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 @keyframes spin { to { transform: rotate(1turn); } }
 .cancion b { display: block; } .cancion span { color: var(--ink-soft); font-size: 14px; }
 .lista { padding-left: 20px; margin: 0 0 12px; } .lista li { margin-bottom: 8px; font-size: 17px; line-height: 1.5; }
+
+/* Aviso para iPhone: añadir a la pantalla de inicio */
+.pista { position: fixed; left: 12px; right: 12px; bottom: max(14px, env(safe-area-inset-bottom)); z-index: 30; display: flex; gap: 12px; align-items: center;
+  padding: 14px 44px 14px 14px; border-radius: 20px; color: #f5efe0; background: rgba(20,30,52,.72); border: 1px solid rgba(255,255,255,.14);
+  -webkit-backdrop-filter: blur(20px) saturate(1.6); backdrop-filter: blur(20px) saturate(1.6); box-shadow: 0 12px 40px rgba(0,0,0,.5); animation: up .6s var(--ease); }
+.pista img { width: 54px; height: 54px; border-radius: 13px; flex: none; box-shadow: 0 4px 12px rgba(0,0,0,.4); }
+.pista b { display: block; font-size: 16px; margin-bottom: 2px; } .pista span { font-size: 14px; line-height: 1.4; color: rgba(245,239,224,.8); }
+.pista svg { width: 15px; height: 18px; vertical-align: -3px; fill: none; stroke: #5aa9ff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pista .x { top: 6px; right: 6px; color: rgba(245,239,224,.7); }
+.pista::after { content: ""; position: absolute; left: 50%; bottom: -9px; width: 18px; height: 18px; translate: -50% 0; rotate: 45deg; background: inherit; border: inherit; border-top: 0; border-left: 0; animation: bota 1.2s ease-in-out infinite; }
+.pista.ipad { top: max(14px, env(safe-area-inset-top)); bottom: auto; left: auto; width: min(360px, 100% - 24px); }
+.pista.ipad::after { display: none; }
+@keyframes bota { 50% { transform: translate(3px, 3px); } }
 
 /* Día 4: monitor cardiaco al acertar */
 .ecg { position: relative; background: #04140c; border-radius: 14px; padding: 10px 12px 8px; margin: 0 0 12px; overflow: hidden; animation: up .4s var(--ease);
@@ -1026,6 +1047,7 @@ function renderCal() {
 
   document.querySelectorAll("#arbol [data-d], #regalos [data-d]").forEach(b => b.onclick = () => openDoor(+b.dataset.d, b));
   nieve.start();
+  setTimeout(pistaIOS, 2500);
 }
 
 function progreso() {
@@ -1136,6 +1158,28 @@ function pintaSonido() { const b = $("#sonido"); b.textContent = audio.on ? "♪
 $("#sonido").onclick = () => { audio.on = !audio.on; store.set("sonido", audio.on); pintaSonido(); if (audio.on) campanilla([[1318.5, 0]]); };
 pintaSonido();
 
+/* Vibración: Android usa navigator.vibrate; el iPhone no lo tiene, pero da un toque háptico
+   al pulsar un interruptor nativo (<input switch>, iOS 18+), así que pulsamos uno invisible. */
+const iOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const toque = (() => {
+  const l = document.createElement("label"); l.setAttribute("aria-hidden", "true"); l.style.cssText = "position:fixed;opacity:0;pointer-events:none;width:1px;height:1px;overflow:hidden";
+  l.innerHTML = '<input type="checkbox" switch tabindex="-1">'; document.body.appendChild(l);
+  return () => l.click();
+})();
+function vibrar(patron) {
+  if (navigator.vibrate) return navigator.vibrate(patron);
+  if (!iOS) return;
+  const p = [].concat(patron); let t = 0;
+  p.forEach((ms, i) => { if (i % 2 === 0) setTimeout(toque, t); t += ms; });
+}
+function pistaIOS() {
+  if (!iOS || navigator.standalone || store.get("pista-ios") || $(".pista")) return;
+  const el = document.createElement("div"); const ipad = !/iPhone|iPod/.test(navigator.userAgent); el.className = "pista" + (ipad ? " ipad" : ""); el.setAttribute("role", "note");
+  el.innerHTML = `<img src="icono.png" alt=""><div><b>Tenlo como una app</b><span>Toca <svg viewBox="0 0 15 18"><path d="M7.5 1v11M3.5 5l4-4 4 4M2 9v8h11V9"/></svg> ${ipad ? "arriba" : "abajo"} y luego «Añadir a pantalla de inicio».</span></div><button class="x" aria-label="Cerrar">×</button>`;
+  el.querySelector(".x").onclick = () => { store.set("pista-ios", 1); el.remove(); };
+  document.body.appendChild(el);
+}
+
 function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("on"), 2600); }
 
 function openDoor(d, el) {
@@ -1150,7 +1194,7 @@ function openDoor(d, el) {
   el.classList.add("open"); el.classList.remove("today"); again("pop");
   const ab = store.get("abiertos", []); if (primera) { ab.push(d); store.set("abiertos", ab); progreso(); }
   const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
-  navigator.vibrate && navigator.vibrate(12);
+  vibrar(12);
   if (d === 24) {
     campanilla([[1046.5, 0], [1318.5, .12], [1568, .24], [2093, .36], [2637, .5]]);
     fx(x, y, 90, ["#ffd166", "#fff3c4", "#f2c75a", "#ffffff"], 1.5);
@@ -1262,7 +1306,7 @@ function monitor(antes) {
   const b = el.querySelector("b"), t0 = performance.now();
   const sube = now => { const k = Math.min(1, (now - t0) / 3200); b.textContent = Math.round(72 + (k * k) * 108); if (k < 1 && el.isConnected) requestAnimationFrame(sube); };
   requestAnimationFrame(sube);
-  navigator.vibrate && navigator.vibrate([60, 120, 60, 500, 60, 120, 60]);
+  vibrar([60, 120, 60, 500, 60, 120, 60]);
   campanilla([[880, 0], [880, .35], [1318.5, 1.1], [1760, 1.25], [2093, 1.4]]);
   setTimeout(() => { if (!el.isConnected) return; const r = el.getBoundingClientRect(); fx(r.left + r.width * .83, r.top + r.height * .45, 70, ["#ff4f7b", "#ff8fab", "#ffd1dc", "#ffffff"], 1.2); }, reduceMotion ? 0 : 2900);
 }

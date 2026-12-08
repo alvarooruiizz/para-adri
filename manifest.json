@@ -1,0 +1,2 @@
+{ "name": "Adviento de Adri", "short_name": "Adviento", "start_url": "./", "scope": "./", "display": "standalone",
+  "background_color": "#070f1b", "theme_color": "#070f1b", "icons": [{ "src": "icono.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }] }
