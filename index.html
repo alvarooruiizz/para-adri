@@ -886,7 +886,14 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem("adviento-" + k); return v ? JSON.parse(v) : d; } catch { return d; } },
   set(k, v) { try { localStorage.setItem("adviento-" + k, JSON.stringify(v)); } catch {} },
 };
-const PRUEBA = false; // versión publicada: sin modo prueba
+const PRUEBA_LOCAL = false; // versión publicada: sin ?prueba (usa ?admin=<clave>)
+let PRUEBA = PRUEBA_LOCAL;
+/* Vista de administrador: ?admin=<clave> abre todos los días. Solo se guarda el hash, no la clave. */
+(async () => {
+  const k = new URLSearchParams(location.search).get("admin"); if (!k || !crypto.subtle) return;
+  const h = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(k)))].map(b => b.toString(16).padStart(2, "0")).join("");
+  if (h === "934689bc1c45ece6c1e09d70845256ef4eb330cc11ef3e0dc776715a8f71956b") { PRUEBA = true; if (!$("#cal").hidden) renderCal(); }
+})();
 /* La hora sale del servidor (cabecera Date), no del reloj del móvil: cambiar la hora del móvil no abre nada.
    Sin conexión se usa el reloj del móvil. */
 let desfase = 0;
@@ -1018,7 +1025,7 @@ const lazo = c => `<svg class="lazo" viewBox="0 0 60 30" aria-hidden="true" styl
 function renderCal() {
   const abiertos = store.get("abiertos", []), hoy = hoyMadrid();
   const n24 = faltan(24), f1 = faltan(1);
-  $("#cuenta").innerHTML = PRUEBA ? `<span>Modo prueba: todo abierto</span>` :
+  $("#cuenta").innerHTML = PRUEBA ? `<span>Modo administrador: todo abierto</span>` :
     f1 > 0 ? `<b>${f1}</b><span>${f1 === 1 ? "día" : "días"} para empezar</span>` :
     n24 > 0 ? `<b>${n24}</b><span>${n24 === 1 ? "noche" : "noches"} para Nochebuena</span>` :
     n24 === 0 ? `<span>Hoy es Nochebuena</span>` : `<span>Feliz Navidad, Adri</span>`;
