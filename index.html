@@ -313,6 +313,25 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 .estado { text-align: center; font: 600 22px var(--hand); color: #2f6fc4; min-height: 1em; margin: 10px 0 0; }
 @media (prefers-reduced-motion: reduce) { .dobby .agua { transition: none; } }
 
+/* Día 11: estudiando con Hermione */
+.estudio { margin: 0 0 12px; }
+.estudio .esc { display: block; width: 100%; height: auto; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+.estudio .llama { transform-box: fill-box; transform-origin: 50% 100%; animation: llama 1.4s ease-in-out infinite alternate; }
+@keyframes llama { from { transform: scale(1, 1); opacity: .9; } to { transform: scale(.8, 1.2); opacity: 1; } }
+.estudio .vela { animation: flota 4s ease-in-out infinite; animation-delay: var(--d); }
+@keyframes flota { 50% { transform: translateY(-2.5px); } }
+.estudio .titila { animation: brillo 2.6s ease-in-out infinite; animation-delay: var(--d, 0s); }
+.estudio .rec { animation: brillo 1.2s steps(2) infinite; }
+.estudio .pluma { transform-box: fill-box; transform-origin: 0 100%; animation: pluma .7s ease-in-out infinite alternate; }
+@keyframes pluma { to { transform: rotate(-9deg) translateX(-1px); } }
+.estudio .escribe { animation: escribe .9s ease-in-out infinite alternate; }
+@keyframes escribe { to { transform: translate(5px, -1px); } }
+.estudio .vapor { animation: vapor 3s ease-in-out infinite; animation-delay: var(--d, 0s); }
+@keyframes vapor { 0% { opacity: 0; transform: translateY(4px); } 40% { opacity: 1; } 100% { opacity: 0; transform: translateY(-8px); } }
+.estudio .bocadillo { transform-box: fill-box; transform-origin: 50% 100%; opacity: 0; animation: bocadillo .6s 2.6s cubic-bezier(.3,1.6,.5,1) forwards; }
+@keyframes bocadillo { from { opacity: 0; transform: scale(.3); } to { opacity: 1; transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .estudio .bocadillo { opacity: 1; } }
+
 /* Día 1: elegir decoración */
 .decora { background: linear-gradient(160deg, #0f2a22, #0b1a2e); border-radius: 16px; padding: 14px 12px 16px; margin: 4px 0 14px; color: #f5efe0; }
 .decora h3 { font: 600 24px var(--hand); color: #f3d27a; margin: 0 0 10px; text-align: center; }
@@ -458,10 +477,10 @@ const DIAS = {
                 "Esperamos tu lechuza no más tarde de esta noche."] },
   10: { tipo: "cancion", titulo: "Para cuando me robes la ropa", cancion: "Sweater Weather", artista: "The Neighbourhood",
         texto: ["Dedicada a todas las prendas que ya no solo son mías."] },
-  11: { tipo: "pregunta", titulo: "Repaso de cardiología", pregunta: "¿Qué tratamiento le pusieron a Alvarito en su historia clínica?",
-        opciones: ["Ibuprofeno", "Adricepan®", "Reposo absoluto"], correcta: 1,
-        bien: "Adricepan®: dosis diaria, sin dosis máxima y sin contraindicaciones conocidas. Sigue funcionando.",
-        mal: "Error médico grave. Vuelve a mirar el informe." },
+  11: { tipo: "estudio", titulo: "Estudiando con Hermione",
+        texto: ["Hermione lleva muchísimas horas estudiando contigo. Ha visto cada subrayado, cada café y cada «venga, un tema más».",
+                "Y sabe, igual que yo, lo mucho que te esfuerzas por ser cada día un poquito mejor.",
+                "Estoy muy orgulloso de ti, Adri. Te admiro muchísimo."] },
   12: { tipo: "dobby", titulo: "Dobby es libre", texto: ["Dobby es libre. Y es gracias a ti.", "Ahora solo tiene una misión en la vida: tenerte calentita. Y tú solo tienes una: llenarle la barriguita de agua todos los días."] },
   13: { tipo: "flor", flor: "lirio", titulo: "Una azucena",
         texto: ["La flor que más se repite en tus dos ramos. Elegante y preciosa, y llama la atención aunque no lo intente. Igual que alguien."] },
@@ -1286,7 +1305,8 @@ function showDay(d) {
     body = `<div class="dobby${hoy ? " llena" : ""}">${escenaDobby()}</div>${ps(c.texto)}
       <button class="btn" data-llenar${hoy ? " disabled" : ""}>${hoy ? "Barriguita llena 💙" : "Llenar la barriguita 💧"}</button><p class="estado">${hoy ? msgDobby(dias.length) : ""}</p>`;
   }
-  const firma = ["carta", "especial", "plan"].includes(c.tipo) ? `<div class="firma">${esc(CONFIG.firma)}</div>` : "";
+  if (c.tipo === "estudio") body = `<div class="estudio">${escenaEstudio()}</div>${ps(c.texto)}`;
+  const firma = ["carta", "especial", "plan", "estudio"].includes(c.tipo) ? `<div class="firma">${esc(CONFIG.firma)}</div>` : "";
   m.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="t${d}">
     <button class="x" aria-label="Cerrar">×</button>
     <div class="dia">${ACEBO}${d} de diciembre</div><h2 id="t${d}">${esc(c.titulo)}</h2>${body}${firma}</div>`;
@@ -1334,6 +1354,18 @@ function showDay(d) {
   const bcl = m.querySelector("[data-clasico]"); if (bcl) bcl.onclick = () => colgar([]);
 
   if (c.tipo === "hp") escribirCarta(m, c.texto);
+  if (c.tipo === "estudio") {
+    const cr = m.querySelector(".crono"), t0 = Date.now(), base = 2 * 3600 + 47 * 60 + 13;
+    const tic = () => { if (!m.isConnected) return; const t = base + Math.floor((Date.now() - t0) / 1000);
+      cr.textContent = [t / 3600, t / 60 % 60, t % 60].map(n => String(Math.floor(n)).padStart(2, "0")).join(":"); setTimeout(tic, 1000); };
+    tic();
+    setTimeout(() => {
+      if (!m.isConnected) return;
+      const b = m.querySelector(".bocadillo").getBoundingClientRect();
+      fx(b.left + b.width / 2, b.top + b.height / 2, 45, ["#ffd166", "#fff3c4", "#c8323f", "#ffffff"]);
+      campanilla([[1046.5, 0], [1318.5, .12], [1568, .24], [2093, .4]]); vibrar([40, 60, 40]);
+    }, reduceMotion ? 0 : 2800);
+  }
   const bll = m.querySelector("[data-llenar]");
   if (bll) bll.onclick = () => {
     const dias = store.get("dobby", []), hoy = hoyMadrid();
@@ -1355,6 +1387,143 @@ function msgDobby(n) { return n < 2 ? "Dobby está calentito y feliz. Mañana te
 
 /* Día 12: Adri con Dobby (su bolsa de agua caliente) en brazos y el calcetín enmarcado. Colores de Adri en ADRI. */
 const ADRI = { pelo: "#141016", peloLuz: "#3c3848", piel: "#f4d4c3", jersey: "#7b1e2d" };
+/* Adri dibujada desde su foto: torso y cabeza en coordenadas 0-320. o.mira desplaza las pupilas, o.estudia cambia la boca. */
+function adri(A, o = {}) {
+  return `
+    <path d="M147 140 Q138 82 196 77 Q254 82 245 140 L258 292 H134 Z" fill="${A.pelo}"/>
+    <path d="M154 198 Q196 182 238 198 L254 292 H138 Z" fill="${A.jersey}"/>
+    <path d="M182 187 L196 201 L210 187" fill="none" stroke="#fff" stroke-width="3.2" stroke-linejoin="round"/>
+    <path d="M178 186 L190 190 L184 200Z M214 186 L202 190 L208 200Z" fill="#fff"/>
+    <circle cx="222" cy="226" r="7" fill="none" stroke="#f3e6e8" stroke-width="1.6" opacity=".85"/>
+    <rect x="188" y="168" width="16" height="20" rx="6" fill="${A.piel}"/>
+    <circle cx="196" cy="134" r="44" fill="${A.piel}"/>
+    <path d="M150 140 Q146 86 198 83 Q246 86 243 140 Q238 104 206 97 Q199 96 195 101 Q168 104 150 140Z" fill="${A.pelo}"/>
+    <path d="M200 92 Q222 96 234 112" fill="none" stroke="${A.peloLuz}" stroke-width="2.6" stroke-linecap="round" opacity=".9"/>
+    <path d="M154 118 Q140 200 150 290 H172 Q160 210 164 150Z" fill="${A.pelo}"/>
+    <path d="M238 118 Q252 200 242 290 H220 Q232 210 228 150Z" fill="${A.pelo}"/>
+    <path d="M158 160 Q152 220 160 284 M234 160 Q240 220 232 284" fill="none" stroke="${A.peloLuz}" stroke-width="1.6" opacity=".7"/>
+    <path d="M169 124 Q178 118 188 123" fill="none" stroke="${A.pelo}" stroke-width="3.4" stroke-linecap="round"/>
+    <path d="M204 123 Q214 118 223 124" fill="none" stroke="${A.pelo}" stroke-width="3.4" stroke-linecap="round"/>
+    <g transform="translate(${o.mira || "0 0"})">
+    <ellipse cx="179" cy="139" rx="4.6" ry="6" fill="#3b2416"/><ellipse cx="213" cy="139" rx="4.6" ry="6" fill="#3b2416"/>
+    <circle cx="180.5" cy="137" r="1.7" fill="#fff"/><circle cx="214.5" cy="137" r="1.7" fill="#fff"/>
+    </g>
+    <path d="M172 134 Q179 129 187 133 L190 131" fill="none" stroke="#141014" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M206 133 Q213 129 220 134 L223 132" fill="none" stroke="#141014" stroke-width="2.4" stroke-linecap="round"/>
+    <ellipse cx="171" cy="153" rx="7.5" ry="4.2" fill="#ff8fa3" opacity=".5"/>
+    <ellipse cx="221" cy="153" rx="7.5" ry="4.2" fill="#ff8fa3" opacity=".5"/>
+${o.estudia ? `    <path d="M190 157 Q196 161.5 202 157" fill="none" stroke="#b0485a" stroke-width="2.4" stroke-linecap="round"/>` : `    <path d="M188 155 Q196 164 204 155" fill="#c9566a" stroke="#b0485a" stroke-width="2" stroke-linejoin="round"/>
+    <ellipse cx="200" cy="160.5" rx="3.6" ry="3" fill="#ff8fa3"/>`}
+`;
+}
+/* Día 11: Adri estudiando de noche con un «study with me» de Hermione en el portátil */
+function escenaEstudio() {
+  const A = ADRI, R = rng(11), lomos = ["#7b1e2d", "#2e5a3a", "#24416b", "#8a6a2a", "#5a2e5a", "#a0522d"];
+  let estantes = "";
+  for (const y of [158, 176, 194]) {
+    estantes += `<rect x="31" y="${y + 15}" width="108" height="2.5" fill="#24150c"/>`;
+    for (let x = 32; x < 138;) { const w = 3 + R() * 3, h = 9 + R() * 5;
+      estantes += `<rect x="${x.toFixed(1)}" y="${(y + 15 - h).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="${lomos[Math.floor(R() * 6)]}"/>`; x += w + .6; }
+  }
+  const velas = [[44, 164, 0], [122, 160, -.7], [104, 178, -1.3], [56, 184, -.4]]
+    .map(([x, y, d]) => `<g class="vela" style="--d:${d}s"><rect x="${x - 2}" y="${y}" width="4" height="9" rx="1" fill="#f3ead2"/><ellipse class="llama" cx="${x}" cy="${y - 2.5}" rx="1.8" ry="3" fill="#ffd166"/></g>`).join("");
+  return `<svg class="esc" viewBox="0 0 320 330" role="img" aria-label="Adri estudiando de noche con un vídeo de Hermione Granger en el portátil, que le da cien puntos">
+  <defs>
+    <linearGradient id="esPared" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b2140"/><stop offset="1" stop-color="#2b2238"/></linearGradient>
+    <radialGradient id="esLuz" cx="250" cy="200" r="150" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffcf7a" stop-opacity=".42"/><stop offset="1" stop-color="#ffcf7a" stop-opacity="0"/></radialGradient>
+    <linearGradient id="esMesa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a5236"/><stop offset="1" stop-color="#3f271a"/></linearGradient>
+    <clipPath id="esVideo"><rect x="31" y="155" width="108" height="76" rx="2"/></clipPath>
+  </defs>
+  <rect width="320" height="330" fill="url(#esPared)"/>
+  <rect width="320" height="330" fill="url(#esLuz)"/>
+
+  <!-- corcho con notas: el 18 marcado -->
+  <rect x="16" y="22" width="84" height="56" rx="3" fill="#b98b5a" stroke="#6e4a2a" stroke-width="3"/>
+  <rect x="22" y="29" width="27" height="23" fill="#ffe27a" transform="rotate(-6 35 40)"/>
+  <rect x="52" y="28" width="22" height="20" fill="#ff9fbf" transform="rotate(4 63 38)"/>
+  <rect x="68" y="50" width="24" height="20" fill="#9fe0ff" transform="rotate(-3 80 60)"/>
+  <text x="35" y="43" text-anchor="middle" font-size="4.8" font-weight="700" fill="#5a3a10" transform="rotate(-6 35 40)">EXAMEN</text>
+  <text x="35" y="49" text-anchor="middle" font-size="5.2" font-weight="700" fill="#c8323f" transform="rotate(-6 35 40)">18 DIC</text>
+  <ellipse cx="35" cy="47.2" rx="10" ry="4.2" fill="none" stroke="#c8323f" stroke-width="1" transform="rotate(-6 35 40)"/>
+  <text x="63" y="40" text-anchor="middle" font-size="9" fill="#c8323f">♥</text>
+  <path d="M74 58 h12 M74 62 h9 M74 66 h11" stroke="#3a6a8a" stroke-width="1"/>
+  <circle cx="35" cy="31" r="1.8" fill="#c8323f"/><circle cx="63" cy="29" r="1.8" fill="#2f6fc4"/><circle cx="80" cy="51" r="1.8" fill="#e8b64c"/>
+
+  <!-- banderín de Gryffindor -->
+  <path d="M112 24 H150 L131 70Z" fill="#7b1e2d"/><path d="M112 24 H150 V30 H112Z" fill="#e8b64c"/>
+  <text x="131" y="44" text-anchor="middle" font-size="9" fill="#e8b64c">🦁</text>
+
+  <!-- ventana con estrellas -->
+  <rect x="168" y="20" width="64" height="58" rx="4" fill="#3a2a3a"/><rect x="173" y="25" width="54" height="48" rx="2" fill="#0b1630"/>
+  <circle class="titila" cx="184" cy="36" r="1.2" fill="#fff"/><circle class="titila" style="--d:-1s" cx="206" cy="31" r="1" fill="#fff"/>
+  <circle class="titila" style="--d:-2s" cx="219" cy="50" r="1.3" fill="#fff"/><circle class="titila" style="--d:-.5s" cx="192" cy="60" r=".9" fill="#fff"/>
+  <path d="M200 25 V73 M173 49 H227" stroke="#3a2a3a" stroke-width="3"/>
+
+  <!-- Adri -->
+  <g transform="translate(38 22) scale(.92)">${adri(A, { estudia: true, mira: "-2 2.4" })}</g>
+
+  <!-- mesa -->
+  <rect y="250" width="320" height="80" fill="url(#esMesa)"/>
+  <rect y="250" width="320" height="3" fill="#a87a52"/>
+
+  <!-- portátil con el study with me -->
+  <path d="M12 256 H158 L150 248 H20Z" fill="#b9bcc4"/><rect x="62" y="250" width="46" height="2.5" rx="1" fill="#8d9099"/>
+  <rect x="25" y="149" width="120" height="99" rx="6" fill="#1b1c20"/>
+  <g clip-path="url(#esVideo)">
+    <rect x="31" y="155" width="108" height="76" fill="#3a2416"/>
+    <rect x="31" y="155" width="108" height="76" fill="url(#esLuz)" opacity=".6"/>
+    ${estantes}
+    ${velas}
+    <path d="M71 190 Q58 176 66 166 Q70 156 85 158 Q100 156 104 166 Q112 176 99 190 Q104 202 92 204 H78 Q66 202 71 190Z" fill="#6e4126"/>
+    <path d="M66 214 Q85 196 104 214 V232 H66Z" fill="#141217"/>
+    <path d="M80 203 L85 212 L90 203Z" fill="#fff"/>
+    <path d="M84 205 h2 l1.4 10 -2.4 3 -2.4 -3Z" fill="#7b1e2d"/><path d="M84.4 208 h1.8 M84 211 h2.6" stroke="#e8b64c" stroke-width=".9"/>
+    <circle cx="85" cy="189" r="11" fill="#f3d2bf"/>
+    <path d="M74 186 Q76 174 86 176 Q96 175 97 186 Q90 179 85 181 Q79 179 74 186Z" fill="#6e4126"/>
+    <circle cx="81" cy="190" r="1.3" fill="#3b2416"/><circle cx="89" cy="190" r="1.3" fill="#3b2416"/>
+    <path d="M82 195 Q85 197.5 88 195" fill="none" stroke="#b0485a" stroke-width="1" stroke-linecap="round"/>
+    <rect x="31" y="222" width="108" height="9" fill="#5a3a22"/>
+    <path d="M70 222 L85 218 L100 222 L85 224Z" fill="#efe3c4" stroke="#b9a77c" stroke-width=".6"/>
+    <g class="pluma"><path d="M98 221 L108 206 Q111 205 110 209 L99 222Z" fill="#f6f1e6" stroke="#c9bfa8" stroke-width=".5"/></g>
+    <rect x="34" y="158" width="44" height="8" rx="2" fill="#000" opacity=".55"/>
+    <circle cx="38.5" cy="162" r="1.6" fill="#ff4d4d" class="rec"/>
+    <text x="42" y="164.2" font-size="5" font-weight="700" fill="#fff" font-family="system-ui, sans-serif">STUDY WITH ME</text>
+    <rect x="106" y="158" width="31" height="8" rx="2" fill="#000" opacity=".55"/>
+    <text class="crono" x="121.5" y="164.2" text-anchor="middle" font-size="5.2" fill="#fff" font-family="ui-monospace, monospace">02:47:13</text>
+    <rect x="31" y="229" width="108" height="2" fill="#fff" opacity=".25"/><rect x="31" y="229" width="78" height="2" fill="#ff3b3b"/>
+    <g class="bocadillo">
+      <rect x="40" y="168" width="90" height="14" rx="7" fill="#fff"/>
+      <path d="M88 181 L84 187 L93 181Z" fill="#fff"/>
+      <text x="85" y="177.6" text-anchor="middle" font-size="6.4" font-weight="700" fill="#7b1e2d" font-family="Georgia, serif">¡100 puntos para Adri!</text>
+    </g>
+  </g>
+
+  <!-- taza con vapor -->
+  <path class="vapor" d="M168 226 q-4 -6 0 -12 q4 -6 0 -12" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.6" stroke-linecap="round"/>
+  <path class="vapor" style="--d:-1.2s" d="M176 228 q-4 -6 0 -12 q4 -6 0 -12" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M184 238 q9 0 9 6 t-9 6" fill="none" stroke="#e9e2d6" stroke-width="3"/>
+  <rect x="162" y="232" width="24" height="22" rx="4" fill="#e9e2d6"/><text x="174" y="247" text-anchor="middle" font-size="8" fill="#c8323f">♥</text>
+
+  <!-- libros y lámpara -->
+  <rect x="264" y="236" width="48" height="14" rx="1.5" fill="#24416b"/><text x="288" y="245.5" text-anchor="middle" font-size="5.4" font-weight="700" fill="#f5efe0" letter-spacing=".4">ANATOMÍA</text>
+  <rect x="268" y="222" width="42" height="14" rx="1.5" fill="#7b1e2d"/><text x="289" y="231.5" text-anchor="middle" font-size="5.4" font-weight="700" fill="#f5efe0" letter-spacing=".4">PATOLOGÍA</text>
+  <rect x="262" y="210" width="46" height="12" rx="1.5" fill="#2e5a3a"/><text x="285" y="218.5" text-anchor="middle" font-size="5" font-weight="700" fill="#f5efe0" letter-spacing=".4">FISIOLOGÍA</text>
+  <path d="M302 210 L300 150 L276 122" fill="none" stroke="#2a2a2e" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M262 112 L292 128 L280 142 Z" fill="#c8323f"/>
+  <ellipse cx="273" cy="136" rx="5" ry="3" fill="#fff3c4" transform="rotate(30 273 136)"/>
+
+  <!-- apuntes, manos y subrayador -->
+  <path d="M188 258 L262 254 L268 286 L190 292Z" fill="#fbf7ee" stroke="#d9d0bd" stroke-width="1"/>
+  <path d="M196 266 L256 262 M197 272 L250 268.5 M198 278 L258 274 M199 284 L240 281.5" stroke="#9fb5cc" stroke-width="1"/>
+  <path d="M197 271 L234 268.6" stroke="#ffe066" stroke-width="4" stroke-linecap="round" opacity=".75"/>
+  <path d="M199 277 L228 275" stroke="#ff9fbf" stroke-width="4" stroke-linecap="round" opacity=".7"/>
+  <path d="M195 210 Q178 240 206 262" fill="none" stroke="${A.jersey}" stroke-width="15" stroke-linecap="round"/>
+  <path d="M256 210 Q272 240 252 264" fill="none" stroke="${A.jersey}" stroke-width="15" stroke-linecap="round"/>
+  <circle cx="252" cy="266" r="7.5" fill="${A.piel}"/>
+  <g class="escribe"><rect x="210" y="248" width="4" height="22" rx="1.5" fill="#ffd23f" transform="rotate(28 212 259)"/><circle cx="210" cy="266" r="7.5" fill="${A.piel}"/></g>
+  <path d="M199 258 Q203 266 199 273" fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round"/>
+</svg>`;
+}
 function escenaDobby() {
   const A = ADRI, luces = ["#ffd166", "#ff6b6b", "#7bd389", "#6fb8f0", "#ff9ff3"];
   const bombillas = [12, 44, 76, 108, 140, 172, 204, 236, 268, 300].map((x, i) => {
@@ -1404,28 +1573,7 @@ function escenaDobby() {
 
   <!-- Adri -->
   <g class="respira">
-    <path d="M147 140 Q138 82 196 77 Q254 82 245 140 L258 292 H134 Z" fill="${A.pelo}"/>
-    <path d="M154 198 Q196 182 238 198 L254 292 H138 Z" fill="${A.jersey}"/>
-    <path d="M182 187 L196 201 L210 187" fill="none" stroke="#fff" stroke-width="3.2" stroke-linejoin="round"/>
-    <path d="M178 186 L190 190 L184 200Z M214 186 L202 190 L208 200Z" fill="#fff"/>
-    <circle cx="222" cy="226" r="7" fill="none" stroke="#f3e6e8" stroke-width="1.6" opacity=".85"/>
-    <rect x="188" y="168" width="16" height="20" rx="6" fill="${A.piel}"/>
-    <circle cx="196" cy="134" r="44" fill="${A.piel}"/>
-    <path d="M150 140 Q146 86 198 83 Q246 86 243 140 Q238 104 206 97 Q199 96 195 101 Q168 104 150 140Z" fill="${A.pelo}"/>
-    <path d="M200 92 Q222 96 234 112" fill="none" stroke="${A.peloLuz}" stroke-width="2.6" stroke-linecap="round" opacity=".9"/>
-    <path d="M154 118 Q140 200 150 290 H172 Q160 210 164 150Z" fill="${A.pelo}"/>
-    <path d="M238 118 Q252 200 242 290 H220 Q232 210 228 150Z" fill="${A.pelo}"/>
-    <path d="M158 160 Q152 220 160 284 M234 160 Q240 220 232 284" fill="none" stroke="${A.peloLuz}" stroke-width="1.6" opacity=".7"/>
-    <path d="M169 124 Q178 118 188 123" fill="none" stroke="${A.pelo}" stroke-width="3.4" stroke-linecap="round"/>
-    <path d="M204 123 Q214 118 223 124" fill="none" stroke="${A.pelo}" stroke-width="3.4" stroke-linecap="round"/>
-    <ellipse cx="179" cy="139" rx="4.6" ry="6" fill="#3b2416"/><ellipse cx="213" cy="139" rx="4.6" ry="6" fill="#3b2416"/>
-    <circle cx="180.5" cy="137" r="1.7" fill="#fff"/><circle cx="214.5" cy="137" r="1.7" fill="#fff"/>
-    <path d="M172 134 Q179 129 187 133 L190 131" fill="none" stroke="#141014" stroke-width="2.4" stroke-linecap="round"/>
-    <path d="M206 133 Q213 129 220 134 L223 132" fill="none" stroke="#141014" stroke-width="2.4" stroke-linecap="round"/>
-    <ellipse cx="171" cy="153" rx="7.5" ry="4.2" fill="#ff8fa3" opacity=".5"/>
-    <ellipse cx="221" cy="153" rx="7.5" ry="4.2" fill="#ff8fa3" opacity=".5"/>
-    <path d="M188 155 Q196 164 204 155" fill="#c9566a" stroke="#b0485a" stroke-width="2" stroke-linejoin="round"/>
-    <ellipse cx="200" cy="160.5" rx="3.6" ry="3" fill="#ff8fa3"/>
+    ${adri(A)}
     <path d="M158 204 Q140 236 148 252" fill="none" stroke="${A.jersey}" stroke-width="17" stroke-linecap="round"/>
   </g>
 
