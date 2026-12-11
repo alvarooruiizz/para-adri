@@ -283,6 +283,36 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 @keyframes aparece { to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .ecg .traza { stroke-dashoffset: 0; } .ecg .cora, .ecg .dx { opacity: 1; } }
 
+/* Día 12: Dobby */
+.dobby { margin: 0 0 12px; }
+.dobby .esc { display: block; width: 100%; height: auto; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+.dobby .luz { animation: brillo 2.4s ease-in-out infinite; animation-delay: var(--d); }
+@keyframes brillo { 50% { opacity: .3; } }
+.dobby .copo { animation: nieva 7s linear infinite; animation-delay: var(--d); }
+@keyframes nieva { from { transform: translateY(-12px); } to { transform: translateY(96px); } }
+.dobby .oreja { transform-box: fill-box; animation: oreja 3.4s ease-in-out infinite; }
+.dobby .oreja.i { transform-origin: 100% 60%; } .dobby .oreja.d { transform-origin: 0% 60%; animation-delay: -1.7s; }
+@keyframes oreja { 0%, 80%, 100% { transform: rotate(0); } 88% { transform: rotate(-7deg); } 94% { transform: rotate(4deg); } }
+.dobby .calcetin { transform-box: fill-box; transform-origin: 50% 0; animation: mecer 4s ease-in-out infinite; }
+@keyframes mecer { 50% { transform: rotate(4deg); } }
+.dobby .respira { transform-box: fill-box; transform-origin: 50% 100%; animation: respira 4.5s ease-in-out infinite; }
+@keyframes respira { 50% { transform: scale(1.012, .992); } }
+.dobby .agua { transform: translateY(42px); transition: transform 2.4s cubic-bezier(.3,.7,.3,1); }
+.dobby.llena .agua { transform: none; }
+.dobby .ola { animation: ola 2.2s linear infinite; }
+@keyframes ola { to { transform: translateX(24px); } }
+.dobby .burbuja { opacity: 0; }
+.dobby.llena .burbuja { animation: burbuja 2.6s ease-in infinite; animation-delay: var(--d); }
+@keyframes burbuja { 0% { opacity: 0; transform: translateY(14px); } 30% { opacity: .9; } 100% { opacity: 0; transform: translateY(-22px); } }
+.dobby .rubor { opacity: .25; transition: opacity 1s 1.6s; } .dobby.llena .rubor { opacity: .75; }
+.dobby .corazon { opacity: 0; }
+.dobby.llena .corazon { animation: sube 3s ease-out infinite; animation-delay: var(--d); }
+@keyframes sube { 0% { opacity: 0; transform: translateY(0) scale(.6); } 20% { opacity: 1; } 100% { opacity: 0; transform: translateY(-46px) scale(1.1); } }
+.dobby + p + p + .btn, [data-llenar] { display: block; width: 100%; margin-top: 4px; background: linear-gradient(90deg, #2f6fc4, #57a6ee); color: #fff; font-weight: 600; border: 0; box-shadow: 0 6px 18px rgba(47,111,196,.4); cursor: pointer; }
+[data-llenar][disabled] { background: #e6eef8; color: #2f6fc4; box-shadow: none; cursor: default; }
+.estado { text-align: center; font: 600 22px var(--hand); color: #2f6fc4; min-height: 1em; margin: 10px 0 0; }
+@media (prefers-reduced-motion: reduce) { .dobby .agua { transition: none; } }
+
 /* Día 1: elegir decoración */
 .decora { background: linear-gradient(160deg, #0f2a22, #0b1a2e); border-radius: 16px; padding: 14px 12px 16px; margin: 4px 0 14px; color: #f5efe0; }
 .decora h3 { font: 600 24px var(--hand); color: #f3d27a; margin: 0 0 10px; text-align: center; }
@@ -432,7 +462,7 @@ const DIAS = {
         opciones: ["Ibuprofeno", "Adricepan®", "Reposo absoluto"], correcta: 1,
         bien: "Adricepan®: dosis diaria, sin dosis máxima y sin contraindicaciones conocidas. Sigue funcionando.",
         mal: "Error médico grave. Vuelve a mirar el informe." },
-  12: { tipo: "vale", titulo: "Vale por un masaje", que: "Un masaje para quitarte los nervios del examen", cond: "sin quejarme y sin mirar el reloj" },
+  12: { tipo: "dobby", titulo: "Dobby es libre", texto: ["Dobby es libre. Y es gracias a ti.", "Ahora solo tiene una misión en la vida: tenerte calentita. Y tú solo tienes una: llenarle la barriguita de agua todos los días."] },
   13: { tipo: "flor", flor: "lirio", titulo: "Una azucena",
         texto: ["La flor que más se repite en tus dos ramos. Elegante y preciosa, y llama la atención aunque no lo intente. Igual que alguien."] },
   14: { tipo: "cancion", titulo: "Para cuando me robes la sudadera", cancion: "Sweater Weather", artista: "The Neighbourhood",
@@ -1251,6 +1281,11 @@ function showDay(d) {
       <span class="lechuza">🦉</span>
       <div class="sobre"><div class="solapa"></div><div class="sello">A</div><div class="dir">Srta. Adri · Su corazón</div></div></div>
       <div class="perg"><span class="salta">toca para acabar</span><div class="tinta"></div><div class="firma-hp">Alvarito<small>Jefe de la Casa de tu corazón</small></div></div></div>`;
+  if (c.tipo === "dobby") {
+    const dias = store.get("dobby", []), hoy = dias.includes(hoyMadrid());
+    body = `<div class="dobby${hoy ? " llena" : ""}">${escenaDobby()}</div>${ps(c.texto)}
+      <button class="btn" data-llenar${hoy ? " disabled" : ""}>${hoy ? "Barriguita llena 💙" : "Llenar la barriguita 💧"}</button><p class="estado">${hoy ? msgDobby(dias.length) : ""}</p>`;
+  }
   const firma = ["carta", "especial", "plan"].includes(c.tipo) ? `<div class="firma">${esc(CONFIG.firma)}</div>` : "";
   m.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="t${d}">
     <button class="x" aria-label="Cerrar">×</button>
@@ -1299,6 +1334,145 @@ function showDay(d) {
   const bcl = m.querySelector("[data-clasico]"); if (bcl) bcl.onclick = () => colgar([]);
 
   if (c.tipo === "hp") escribirCarta(m, c.texto);
+  const bll = m.querySelector("[data-llenar]");
+  if (bll) bll.onclick = () => {
+    const dias = store.get("dobby", []), hoy = hoyMadrid();
+    if (!dias.includes(hoy)) { dias.push(hoy); store.set("dobby", dias); }
+    m.querySelector(".dobby").classList.add("llena");
+    bll.disabled = true; bll.textContent = "Barriguita llena 💙";
+    vibrar([30, 70, 30, 70, 30, 70, 30]);
+    campanilla([[784, 0], [988, .25], [1175, .5], [1568, .8], [1976, 1.1]]);
+    setTimeout(() => {
+      if (!m.isConnected) return;
+      m.querySelector(".estado").textContent = msgDobby(dias.length);
+      const r = m.querySelector(".dobby .esc").getBoundingClientRect();
+      fx(r.left + r.width * .55, r.top + r.height * .72, 45, ["#57a6ee", "#bfe3ff", "#ffffff", "#ff8fab"]);
+    }, reduceMotion ? 0 : 2200);
+  };
+}
+
+function msgDobby(n) { return n < 2 ? "Dobby está calentito y feliz. Mañana te espera otra vez." : `Llevas ${n} días cuidando de Dobby. Está calentito y feliz.`; }
+
+/* Día 12: Adri con Dobby (su bolsa de agua caliente) en brazos y el calcetín enmarcado. Colores de Adri en ADRI. */
+const ADRI = { pelo: "#141016", peloLuz: "#3c3848", piel: "#f4d4c3", jersey: "#7b1e2d" };
+function escenaDobby() {
+  const A = ADRI, luces = ["#ffd166", "#ff6b6b", "#7bd389", "#6fb8f0", "#ff9ff3"];
+  const bombillas = [12, 44, 76, 108, 140, 172, 204, 236, 268, 300].map((x, i) => {
+    const y = 14 + 12 * Math.sin((x / 320) * Math.PI * 2) + 6;
+    return `<circle class="luz" style="--d:${-i * .37}s" cx="${x}" cy="${y + 5}" r="3.6" fill="${luces[i % 5]}"/>`;
+  }).join("");
+  const copos = [[232, 0], [248, -2.2], [262, -4.1], [276, -1.1], [290, -5.3], [240, -3.4], [284, -6.2], [270, -0.4]]
+    .map(([x, d]) => `<circle class="copo" style="--d:${d}s" cx="${x}" cy="40" r="1.6" fill="#fff" opacity=".85"/>`).join("");
+  return `<svg class="esc" viewBox="0 0 320 330" role="img" aria-label="Adri abrazando a Dobby, su bolsa de agua caliente con calcetín azul, junto al calcetín enmarcado: Dobby es libre">
+  <defs>
+    <radialGradient id="dbF" cx=".6" cy=".6" r=".8"><stop offset="0" stop-color="#6a3c4c"/><stop offset=".55" stop-color="#2c1b30"/><stop offset="1" stop-color="#130c1b"/></radialGradient>
+    <linearGradient id="dbOro" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7dd92"/><stop offset=".5" stop-color="#c38f2c"/><stop offset="1" stop-color="#f3cf74"/></linearGradient>
+    <clipPath id="dbPanza"><ellipse cx="0" cy="0" rx="19" ry="17"/></clipPath>
+    <clipPath id="dbVentana"><rect x="226" y="40" width="70" height="78" rx="3"/></clipPath>
+  </defs>
+  <rect width="320" height="330" fill="url(#dbF)"/>
+  <path d="M0 292 H320 V330 H0Z" fill="#1c1220"/>
+  <ellipse cx="192" cy="300" rx="92" ry="10" fill="#000" opacity=".3"/>
+
+  <!-- ventana con nieve -->
+  <rect x="220" y="34" width="82" height="90" rx="5" fill="#3b2733"/>
+  <rect x="226" y="40" width="70" height="78" rx="3" fill="#0d1f3c"/>
+  <circle cx="278" cy="58" r="9" fill="#fff4cf" opacity=".95"/><circle cx="282" cy="55" r="8" fill="#0d1f3c"/>
+  <g clip-path="url(#dbVentana)">${copos}</g>
+  <path d="M261 40 V118 M226 79 H296" stroke="#3b2733" stroke-width="4"/>
+
+  <!-- guirnalda de luces -->
+  <path d="M0 19 Q40 40 80 26 T160 20 T240 24 T320 18" fill="none" stroke="#1a3324" stroke-width="2"/>
+  ${bombillas}
+
+  <!-- el calcetín enmarcado -->
+  <g transform="translate(24 42)">
+    <rect width="98" height="112" rx="4" fill="url(#dbOro)"/>
+    <rect x="3" y="3" width="92" height="106" rx="3" fill="none" stroke="#fff3c4" stroke-opacity=".5"/>
+    <rect x="9" y="9" width="80" height="94" fill="#efe5cf"/>
+    <rect x="9" y="9" width="80" height="94" fill="none" stroke="#000" stroke-opacity=".18" stroke-width="3"/>
+    <g class="calcetin">
+      <circle cx="49" cy="20" r="2.4" fill="#c38f2c"/>
+      <path d="M40 24 H60 V62 Q60 80 45 82 H31 Q21 82 21 74 Q21 66 31 65 H40 Z" fill="#3d7fd9" stroke="#24539a" stroke-width="1.5" stroke-linejoin="round"/>
+      <path d="M40 24 H60 V33 H40Z" fill="#f2f6ff"/><path d="M40 29 H60" stroke="#3d7fd9" stroke-width="2"/>
+      <path d="M21 74 Q21 66 31 65 L33 82 H31 Q21 82 21 74Z" fill="#24539a"/>
+      <path d="M54 66 Q60 66 60 62 V72 Q56 73 54 66Z" fill="#24539a"/>
+    </g>
+  </g>
+  <rect x="16" y="160" width="114" height="19" rx="3" fill="url(#dbOro)"/>
+  <text x="73" y="172.5" text-anchor="middle" font-family="Georgia, serif" font-size="8.4" font-weight="700" letter-spacing=".5" fill="#4a3210">DOBBY ES LIBRE</text>
+
+  <!-- Adri -->
+  <g class="respira">
+    <path d="M147 140 Q138 82 196 77 Q254 82 245 140 L258 292 H134 Z" fill="${A.pelo}"/>
+    <path d="M154 198 Q196 182 238 198 L254 292 H138 Z" fill="${A.jersey}"/>
+    <path d="M182 187 L196 201 L210 187" fill="none" stroke="#fff" stroke-width="3.2" stroke-linejoin="round"/>
+    <path d="M178 186 L190 190 L184 200Z M214 186 L202 190 L208 200Z" fill="#fff"/>
+    <circle cx="222" cy="226" r="7" fill="none" stroke="#f3e6e8" stroke-width="1.6" opacity=".85"/>
+    <rect x="188" y="168" width="16" height="20" rx="6" fill="${A.piel}"/>
+    <circle cx="196" cy="134" r="44" fill="${A.piel}"/>
+    <path d="M150 140 Q146 86 198 83 Q246 86 243 140 Q238 104 206 97 Q199 96 195 101 Q168 104 150 140Z" fill="${A.pelo}"/>
+    <path d="M200 92 Q222 96 234 112" fill="none" stroke="${A.peloLuz}" stroke-width="2.6" stroke-linecap="round" opacity=".9"/>
+    <path d="M154 118 Q140 200 150 290 H172 Q160 210 164 150Z" fill="${A.pelo}"/>
+    <path d="M238 118 Q252 200 242 290 H220 Q232 210 228 150Z" fill="${A.pelo}"/>
+    <path d="M158 160 Q152 220 160 284 M234 160 Q240 220 232 284" fill="none" stroke="${A.peloLuz}" stroke-width="1.6" opacity=".7"/>
+    <path d="M169 124 Q178 118 188 123" fill="none" stroke="${A.pelo}" stroke-width="3.4" stroke-linecap="round"/>
+    <path d="M204 123 Q214 118 223 124" fill="none" stroke="${A.pelo}" stroke-width="3.4" stroke-linecap="round"/>
+    <ellipse cx="179" cy="139" rx="4.6" ry="6" fill="#3b2416"/><ellipse cx="213" cy="139" rx="4.6" ry="6" fill="#3b2416"/>
+    <circle cx="180.5" cy="137" r="1.7" fill="#fff"/><circle cx="214.5" cy="137" r="1.7" fill="#fff"/>
+    <path d="M172 134 Q179 129 187 133 L190 131" fill="none" stroke="#141014" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M206 133 Q213 129 220 134 L223 132" fill="none" stroke="#141014" stroke-width="2.4" stroke-linecap="round"/>
+    <ellipse cx="171" cy="153" rx="7.5" ry="4.2" fill="#ff8fa3" opacity=".5"/>
+    <ellipse cx="221" cy="153" rx="7.5" ry="4.2" fill="#ff8fa3" opacity=".5"/>
+    <path d="M188 155 Q196 164 204 155" fill="#c9566a" stroke="#b0485a" stroke-width="2" stroke-linejoin="round"/>
+    <ellipse cx="200" cy="160.5" rx="3.6" ry="3" fill="#ff8fa3"/>
+    <path d="M158 204 Q140 236 148 252" fill="none" stroke="${A.jersey}" stroke-width="17" stroke-linecap="round"/>
+  </g>
+
+  <!-- Dobby, la bolsa de agua caliente -->
+  <g transform="translate(178 232) scale(1.14)">
+    <path d="M-25 -6 Q-30 28 -22 40 H22 Q30 28 25 -6 Q0 -14 -25 -6Z" fill="#ece2cc" stroke="#c9b993" stroke-width="1.4"/>
+    <path d="M-20 0 Q0 -6 20 0" fill="none" stroke="#c9b993" stroke-width="1" stroke-dasharray="2.5 2.5"/>
+    <g transform="translate(0 16)">
+      <ellipse rx="19" ry="17" fill="#d9ccae"/>
+      <g clip-path="url(#dbPanza)">
+        <g class="agua">
+          <path class="ola" d="M-48 -14 q6 -4 12 0 t12 0 t12 0 t12 0 t12 0 t12 0 t12 0 t12 0 V24 H-48Z" fill="#57a6ee"/>
+          <path class="ola" d="M-48 -13 q6 -4 12 0 t12 0 t12 0 t12 0 t12 0 t12 0 t12 0 t12 0" fill="none" stroke="#bfe3ff" stroke-width="1.6"/>
+          <circle class="burbuja" style="--d:0s" cx="-7" cy="8" r="1.8" fill="#e6f5ff"/>
+          <circle class="burbuja" style="--d:-.9s" cx="5" cy="10" r="1.4" fill="#e6f5ff"/>
+          <circle class="burbuja" style="--d:-1.7s" cx="10" cy="6" r="1.1" fill="#e6f5ff"/>
+        </g>
+      </g>
+      <ellipse rx="19" ry="17" fill="none" stroke="#b39f74" stroke-width="1.4" stroke-dasharray="3 2.5"/>
+    </g>
+    <ellipse cx="-11" cy="42" rx="7" ry="4" fill="#d1cca2"/>
+    <path d="M6 37 H17 Q22 37 22 42 Q22 47 15 47 H6Z" fill="#3d7fd9" stroke="#24539a" stroke-width="1.2"/>
+    <path d="M6 37 H17 V40 H6Z" fill="#f2f6ff"/>
+    <path class="oreja i" d="M-17 -36 Q-46 -52 -58 -42 Q-44 -30 -19 -25Z" fill="#d6d1a7" stroke="#b9b386" stroke-width="1"/>
+    <path class="oreja i" d="M-21 -34 Q-42 -45 -50 -41 Q-40 -33 -22 -28Z" fill="#d7a79a" opacity=".8"/>
+    <path class="oreja d" d="M17 -36 Q46 -52 58 -42 Q44 -30 19 -25Z" fill="#d6d1a7" stroke="#b9b386" stroke-width="1"/>
+    <path class="oreja d" d="M21 -34 Q42 -45 50 -41 Q40 -33 22 -28Z" fill="#d7a79a" opacity=".8"/>
+    <ellipse cy="-30" rx="22" ry="19" fill="#d6d1a7" stroke="#b9b386" stroke-width="1"/>
+    <circle cx="-8.5" cy="-31" r="7.2" fill="#fff"/><circle cx="8.5" cy="-31" r="7.2" fill="#fff"/>
+    <circle cx="-8" cy="-30.5" r="5.2" fill="#4f9a3c"/><circle cx="8" cy="-30.5" r="5.2" fill="#4f9a3c"/>
+    <circle cx="-8" cy="-30.5" r="2.6" fill="#141414"/><circle cx="8" cy="-30.5" r="2.6" fill="#141414"/>
+    <circle cx="-6.5" cy="-32.5" r="1.4" fill="#fff"/><circle cx="9.5" cy="-32.5" r="1.4" fill="#fff"/>
+    <path d="M0 -27 Q4 -20 0 -18.5" fill="none" stroke="#a8a27a" stroke-width="1.4" stroke-linecap="round"/>
+    <path d="M-6 -15 Q0 -10.5 6 -15" fill="none" stroke="#7d5a4a" stroke-width="1.6" stroke-linecap="round"/>
+    <ellipse class="rubor" cx="-15" cy="-20" rx="4" ry="2.4" fill="#ff8fa3"/><ellipse class="rubor" cx="15" cy="-20" rx="4" ry="2.4" fill="#ff8fa3"/>
+    <text class="corazon" style="--d:0s" x="-30" y="-50" font-size="12" fill="#ff6b8b">♥</text>
+    <text class="corazon" style="--d:-1s" x="22" y="-56" font-size="10" fill="#ff8fab">♥</text>
+    <text class="corazon" style="--d:-2s" x="-4" y="-60" font-size="9" fill="#ffd1dc">♥</text>
+  </g>
+
+  <!-- el abrazo -->
+  <path d="M236 204 Q252 262 212 276 Q186 284 160 276" fill="none" stroke="${A.jersey}" stroke-width="17" stroke-linecap="round"/>
+  <path d="M236 204 Q252 262 212 276" fill="none" stroke="#000" stroke-opacity=".12" stroke-width="3" transform="translate(4 2)"/>
+  <circle cx="157" cy="275" r="8.5" fill="${A.piel}"/>
+  <path d="M166 268 Q170 276 166 284" fill="none" stroke="#111" stroke-width="2.6" stroke-linecap="round"/>
+  <circle cx="149" cy="253" r="8" fill="${A.piel}"/>
+</svg>`;
 }
 
 /* Día 4: el monitor late, la línea se convierte en corazón y las pulsaciones se disparan */
