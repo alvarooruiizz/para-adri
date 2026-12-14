@@ -323,6 +323,13 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 .balanza .vuela { animation: vuela 3s ease-in-out forwards; }
 @keyframes vuela { 30% { transform: translate(6px, -22px) rotate(-12deg); } 100% { transform: translate(-4px, -40px) rotate(10deg); opacity: .25; } }
 .pesa { background: #1a1430; color: #f5efe0; border-radius: 0 0 16px 16px; padding: 12px 14px; min-height: 64px; text-align: center; font-size: 15px; line-height: 1.35; }
+.balanza .culete { opacity: 0; pointer-events: none; }
+.balanza .culete.sale { transform-box: fill-box; transform-origin: 50% 100%; animation: popculo .7s cubic-bezier(.3,1.6,.5,1) forwards; }
+@keyframes popculo { from { opacity: 0; transform: scale(.2); } to { opacity: 1; transform: scale(1); } }
+.balanza .culete.sale .nalgas { transform-box: fill-box; transform-origin: 50% 0; animation: menea .28s .75s ease-in-out 8 alternate; }
+@keyframes menea { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+.balanza .grieta { transition: opacity .2s; }
+@media (prefers-reduced-motion: reduce) { .balanza .culete.sale { animation: none; opacity: 1; } }
 .pesa .ico { width: 30px; height: 30px; vertical-align: -9px; margin-right: 4px; } .pesa small { display: block; margin-top: 4px; font: 500 11px var(--mono); color: #c9b98a; letter-spacing: .06em; }
 .pesa b { font: 600 22px/1.2 var(--hand); color: #f3d27a; }
 [data-pesar] { display: block; width: 100%; margin: 0 0 14px; background: linear-gradient(90deg, #a87a28, #e0b84c); color: #2a1a05; font-weight: 700; border: 0; box-shadow: 0 6px 18px rgba(200,150,40,.4); cursor: pointer; }
@@ -532,7 +539,7 @@ const DIAS = {
           ["zapa", "Los días que vas sin ganas, y vas igual"], ["resumen", "Los resúmenes que les haces a tus amigas"],
           ["cima", "Aunque sepas que te va a costar, sigues poniendo todo lo que tienes", 2], ["dado", "Aunque dudes, sigues apostando"],
           ["cita", "Cada vez que sacas un rato para verme"], ["reloj2", "Todo el tiempo que pasas conmigo"], ["beso", "Tus besos", 2], ["abrazo", "Tus abrazos", 2],
-          ["trebol", "La suerte que tengo de tenerte a mi lado", 3]
+          ["trebol", "La suerte que tengo de tenerte a mi lado", 3], ["culo", "Tu culito"]
         ] },
   16: { tipo: "vale", titulo: "Vale por tranquilidad", que: "Media tarde sin que Alvarito te moleste", cond: "para estudiar en paz. Media. No prometo más." },
   17: { tipo: "pregunta", titulo: "Clase de Encantamientos", pregunta: "Mañana es el examen. ¿Qué te llevas?",
@@ -1494,14 +1501,47 @@ function escenaBalanza() {
   <rect width="320" height="330" fill="url(#baF)"/>
   ${brillos}
   <path d="M120 306 H200 L188 294 H132Z" fill="url(#baOro)"/>
-  <rect x="156" y="${BAL.y}" width="8" height="216" fill="url(#baOro)"/>
+  <rect x="156" y="200" width="8" height="96" fill="url(#baOro)"/>
+  <g class="poste"><rect x="156" y="${BAL.y}" width="8" height="122" fill="url(#baOro)"/></g>
+  <path class="grieta" d="M155 198 L159 202 L161 197 L165 203" fill="none" stroke="#2a1a05" stroke-width="1.6" opacity="0"/>
   <g class="astil" style="transform: translate(${BAL.x}px, ${BAL.y}px)">
     <rect x="-${BAL.L + 4}" y="-3" width="${2 * BAL.L + 8}" height="6" rx="3" fill="url(#baOro)"/>
     <path d="M0 -4 L-5 -18 H5Z" fill="url(#baOro)"/>
   </g>
-  <circle cx="${BAL.x}" cy="${BAL.y}" r="7" fill="url(#baOro)" stroke="#a87a28"/>
+  <g class="poste"><circle cx="${BAL.x}" cy="${BAL.y}" r="7" fill="url(#baOro)" stroke="#a87a28"/></g>
   ${plato("izq", "lo que|tú crees")}
   ${plato("der", "lo que haces|de verdad")}
+  <g class="culete">
+    <g transform="translate(66 66) rotate(-8)">
+      <path d="M0 -32 L8 -11 L32 -15 L15 2 L27 24 L4 13 L-8 32 L-10 9 L-34 7 L-15 -6 L-25 -28 L-4 -15Z" fill="#ffd166" stroke="#e8902a" stroke-width="2"/>
+      <text y="5" text-anchor="middle" font-family="Impact, 'Arial Black', sans-serif" font-size="10.5" fill="#c8323f">¡CRACK!</text>
+    </g>
+    <path d="M94 238 q-9 4 0 9 M91 254 q-9 4 0 9 M226 238 q9 4 0 9 M229 254 q9 4 0 9" stroke="#ffd166" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    <rect x="140" y="268" width="19" height="32" rx="6" fill="#557aa8"/><rect x="161" y="268" width="19" height="32" rx="6" fill="#557aa8"/>
+    <ellipse cx="148" cy="302" rx="12" ry="5" fill="#f5efe0"/><ellipse cx="172" cy="302" rx="12" ry="5" fill="#f5efe0"/>
+    <g class="nalgas">
+      <circle cx="140" cy="248" r="34" fill="#6a8fc0"/><circle cx="180" cy="248" r="34" fill="#6a8fc0"/>
+      <ellipse cx="126" cy="234" rx="11" ry="7" fill="#fff" opacity=".18"/><ellipse cx="166" cy="234" rx="11" ry="7" fill="#fff" opacity=".18"/>
+      <path d="M160 224 Q161 254 160 280" stroke="#3f5f8f" stroke-width="1.8" fill="none"/>
+      <path d="M123 240 h21 l-1 16 l-9.5 4.5 l-9.5 -4.5z M176 240 h21 l-1 16 l-9.5 4.5 l-9.5 -4.5z" fill="none" stroke="#3f5f8f" stroke-width="1.4" stroke-linejoin="round"/>
+    </g>
+    <path d="M130 178 Q160 166 190 178 Q187 200 174 214 L177 227 Q160 231 143 227 L146 214 Q133 200 130 178Z" fill="${ADRI.jersey}"/>
+    <path d="M143 226 Q160 231 177 226" stroke="#3f5f8f" stroke-width="3" fill="none"/>
+    <text x="160" y="193" text-anchor="middle" font-family="'Arial Black', Arial, sans-serif" font-weight="900" font-size="9" fill="#fff" letter-spacing="1">ADRI</text>
+    <text x="160" y="212" text-anchor="middle" font-family="'Arial Black', Arial, sans-serif" font-weight="900" font-size="16" fill="#fff">10</text>
+    <path d="M133 183 Q116 204 143 214" stroke="${ADRI.jersey}" stroke-width="11" stroke-linecap="round" fill="none"/>
+    <path d="M186 182 Q206 190 210 168" stroke="${ADRI.jersey}" stroke-width="11" stroke-linecap="round" fill="none"/>
+    <circle cx="147" cy="215" r="5.5" fill="${ADRI.piel}"/>
+    <path d="M207 162 L205 150 M213 162 L216 151" stroke="${ADRI.piel}" stroke-width="3.6" stroke-linecap="round"/><circle cx="210" cy="164" r="5.5" fill="${ADRI.piel}"/>
+    <ellipse cx="140" cy="157" rx="9" ry="12" fill="${ADRI.piel}"/>
+    <path d="M136 152 Q139 149 142 152" fill="none" stroke="#141014" stroke-width="1.8" stroke-linecap="round"/>
+    <ellipse cx="139" cy="161" rx="3.2" ry="1.8" fill="#ff8fa3" opacity=".7"/>
+    <path d="M135 166 Q138 168 141 166" fill="#c9566a" stroke="#b0485a" stroke-width="1.2"/><ellipse cx="136.5" cy="168.6" rx="2" ry="1.8" fill="#ff8fa3"/>
+    <circle cx="160" cy="153" r="22" fill="${ADRI.pelo}"/>
+    <path d="M140 146 Q146 136 156 134" stroke="${ADRI.pelo}" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <path d="M174 160 Q192 176 194 214 Q196 226 188 230 Q182 210 172 182Z" fill="${ADRI.pelo}"/>
+    <path d="M152 140 Q162 136 172 142" stroke="${ADRI.peloLuz}" stroke-width="2" fill="none" opacity=".9"/>
+  </g>
 </svg>`;
 }
 /* Dibujitos de la balanza, en una caja de 20×20 */
@@ -1518,6 +1558,7 @@ const ICONO = {
   reloj2: `<path d="M5 2 H15 M5 18 H15" stroke="#e8b64c" stroke-width="2" stroke-linecap="round"/><path d="M6 3 Q6 8 10 10 Q6 12 6 17 H14 Q14 12 10 10 Q14 8 14 3Z" fill="#f5efe0" opacity=".92"/><path d="M7.4 16.2 Q10 12.8 12.6 16.2Z M8.6 5 H11.4 Q11 7 10 8 Q9 7 8.6 5Z" fill="#ff8fab"/>`,
   beso: `<path d="M1.5 10 Q5.5 4.5 10 7.6 Q14.5 4.5 18.5 10 Q14.5 16.5 10 15.4 Q5.5 16.5 1.5 10Z" fill="#e2485f"/><path d="M2.4 10 Q10 12.2 17.6 10" stroke="#a52a3e" stroke-width="1.1" fill="none"/><ellipse cx="7" cy="12.6" rx="2" ry=".8" fill="#fff" opacity=".35"/>`,
   abrazo: `<path d="M8 16 C2 12 3 6 6 6.5 Q7.6 6.8 8 8.5 Q8.4 6.8 10 6.5 C13 6 14 12 8 16Z" fill="#ff8fab"/><path d="M12.5 17.5 C6.5 13.5 7.5 7.5 10.5 8 Q12.1 8.3 12.5 10 Q12.9 8.3 14.5 8 C17.5 7.5 18.5 13.5 12.5 17.5Z" fill="#ff4f7b"/>`,
+  culo: `<circle cx="6.5" cy="11.5" r="6" fill="#6a8fc0"/><circle cx="13.5" cy="11.5" r="6" fill="#6a8fc0"/><path d="M10 7 V17" stroke="#3f5f8f" stroke-width="1"/><path d="M2 6.2 Q10 7.6 18 6.2" stroke="#3f5f8f" stroke-width="2" fill="none"/><path d="M3.6 9.5 h5 l-.3 3.6 -2.2 1 -2.2 -1z M11.4 9.5 h5 l-.3 3.6 -2.2 1 -2.2 -1z" fill="none" stroke="#3f5f8f" stroke-width=".7"/>`,
   trebol: `<g fill="#4caf6a"><circle cx="7" cy="7" r="3.5"/><circle cx="13" cy="7" r="3.5"/><circle cx="7" cy="13" r="3.5"/><circle cx="13" cy="13" r="3.5"/></g><circle cx="10" cy="10" r="1.4" fill="#2e7d46"/><path d="M11 11 Q13 15.5 16 18.5" stroke="#2e7d46" stroke-width="1.5" fill="none" stroke-linecap="round"/>`,
 };
 async function pesar(m, pesos) {
@@ -1532,17 +1573,51 @@ async function pesar(m, pesos) {
   };
   const pluma = () => { const g = izq.querySelector(".carga"); g.innerHTML = `<path class="pluma-b" d="M-14 74 Q-4 52 14 44 Q8 62 -14 74Z M-14 74 L14 44" fill="#f5efe0" stroke="#c9bfa8" stroke-width="1"/>`; };
   pluma(); pon(-14);
+  /* Broma: el culito rompe la balanza y aparece Adri de espaldas */
+  const romper = async () => {
+    const tr = "transform 1s cubic-bezier(.55,-0.25,.75,.5)";
+    [astil, der, izq].forEach(e => e.style.transition = tr);
+    svg.querySelector(".grieta").style.opacity = 1;
+    vibrar([250, 80, 400]); campanilla([[523.3, 0], [392, .12], [261.6, .24], [196, .4]]);
+    astil.style.transform = "translate(196px, 292px) rotate(-8deg)";
+    der.style.transform = "translate(262px, 196px) rotate(16deg)";
+    izq.style.transform = "translate(-70px, -150px) rotate(-80deg)";
+    svg.querySelectorAll(".poste").forEach(e => { e.style.transition = tr; e.style.transformOrigin = "160px 200px"; e.style.transform = "rotate(-78deg)"; });
+    svg.querySelectorAll(".plato text").forEach(t => t.style.opacity = 0);
+    der.querySelectorAll(".peso").forEach(p => { p.style.animation = "none"; p.style.transition = "transform .9s ease-out";
+      p.style.transform = `translate(${(Math.random() - .5) * 90}px, ${10 + Math.random() * 30}px) rotate(${(Math.random() - .5) * 120}deg)`; });
+    await sleep(reduceMotion ? 0 : 750);
+    const r = svg.getBoundingClientRect(); fx(r.left + r.width * .55, r.top + r.height * .85, 80, ["#c38f2c", "#f7dd92", "#8a6a4a", "#ffffff"], 1.3);
+    svg.querySelector(".culete").classList.add("sale");
+    await sleep(reduceMotion ? 0 : 1200);
+  };
   btn.onclick = async () => {
     btn.disabled = true; m.querySelector(".tras").hidden = true;
+    [astil, der, izq, ...svg.querySelectorAll(".poste")].forEach(e => e.style.transition = "");
+    svg.querySelectorAll(".poste").forEach(e => e.style.transform = "");
+    svg.querySelector(".grieta").style.opacity = 0; svg.querySelectorAll(".plato text").forEach(t => t.style.opacity = "");
+    svg.querySelector(".culete").classList.remove("sale"); pluma();
     const carga = der.querySelector(".carga"); carga.innerHTML = ""; pon(-14);
     let rapido = reduceMotion; svg.onclick = () => rapido = true;
     await sleep(rapido ? 0 : 500);
-    const total = pesos.reduce((t, p) => t + (p[2] || 1), 0); let n = 0;
+    const total = pesos.reduce((t, p) => t + (p[0] === "culo" ? 0 : p[2] || 1), 0); let n = 0, roto = false;
     for (let i = 0; i < pesos.length; i++) {
       if (!m.isConnected) return;
       const [k, txt, veces = 1, pieza = k] = pesos[i];
       pesa.innerHTML = `<svg class="ico" viewBox="0 0 20 20" aria-hidden="true">${ICONO[k]}</svg> ${esc(txt)}<small>${i + 1} de ${pesos.length}</small>`;
       vibrar(10);
+      if (k === "culo") {
+        /* Lo último lo añade ella con su propio botón */
+        pesa.innerHTML = `Queda una última cosa por poner en la balanza…<small>${i + 1} de ${pesos.length}</small>`;
+        const antes = btn.onclick; btn.textContent = "Añadir tu culito"; btn.disabled = false;
+        await new Promise(res => btn.onclick = res);
+        btn.onclick = antes; btn.disabled = true; if (!m.isConnected) return;
+        pesa.innerHTML = `<svg class="ico" viewBox="0 0 20 20" aria-hidden="true">${ICONO.culo}</svg> ${esc(txt)}<small>${i + 1} de ${pesos.length}</small>`;
+        const el = document.createElementNS(NS, "g"); el.setAttribute("class", "peso");
+        el.innerHTML = `<g transform="translate(-16 ${48 - Math.ceil(n / 4) * 9}) scale(1.6)">${ICONO.culo}</g>`;
+        carga.appendChild(el); await sleep(rapido ? 200 : 700);
+        await romper(); roto = true; continue;
+      }
       for (let v = 0; v < veces; v++, n++) {
         const fila = Math.floor(n / 4), colu = n % 4, x = -27 + colu * 18 + (fila % 2) * 4.5, y = 70 - fila * 9;
         const el = document.createElementNS(NS, "g"); el.setAttribute("class", "peso");
@@ -1553,8 +1628,8 @@ async function pesar(m, pesos) {
       }
       await sleep(rapido ? 40 : 1100);
     }
-    pesa.innerHTML = `<b>Tus esfuerzos pesan muchísimo más de lo que crees.</b>`;
-    izq.querySelector(".pluma-b").classList.add("vuela");
+    pesa.innerHTML = `<b>Tus esfuerzos pesan muchísimo más de lo que crees.</b>${roto ? "<small>Y tu culito, directamente, ha roto la balanza.</small>" : ""}`;
+    if (!roto) izq.querySelector(".pluma-b").classList.add("vuela");
     campanilla([[784, 0], [988, .15], [1175, .3], [1568, .5], [2093, .75]]); vibrar([40, 60, 40, 60, 120]);
     const b = der.getBoundingClientRect(); fx(b.left + b.width / 2, b.top + b.height * .45, 70, ["#ffd166", "#fff3c4", "#ff8fab", "#ffffff"], 1.2);
     m.querySelector(".tras").hidden = false; btn.disabled = false; btn.textContent = "Pesarlo otra vez";
