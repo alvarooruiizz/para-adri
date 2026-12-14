@@ -317,7 +317,7 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 .balanza { margin: 0 0 12px; }
 .balanza .esc { display: block; width: 100%; height: auto; border-radius: 16px 16px 0 0; box-shadow: 0 10px 30px rgba(0,0,0,.35); }
 .balanza .astil, .balanza .plato { transition: transform .6s cubic-bezier(.3,1.4,.5,1); }
-.balanza .peso { animation: cae .45s cubic-bezier(.5,0,.7,1) both; }
+.balanza .peso { animation: cae .6s cubic-bezier(.5,0,.7,1) both; }
 @keyframes cae { from { opacity: 0; transform: translateY(-46px); } 40% { opacity: 1; } to { transform: none; } }
 .balanza .brillo { animation: brillo 3s ease-in-out infinite; animation-delay: var(--d); }
 .balanza .vuela { animation: vuela 3s ease-in-out forwards; }
@@ -330,6 +330,8 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 @keyframes menea { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
 .balanza .grieta { transition: opacity .2s; }
 @media (prefers-reduced-motion: reduce) { .balanza .culete.sale { animation: none; opacity: 1; } }
+.pesa .item { animation: entra .6s cubic-bezier(.2,.9,.3,1.2) both; }
+@keyframes entra { from { opacity: 0; transform: translateY(12px) scale(.96); } to { opacity: 1; transform: none; } }
 .pesa .ico { width: 30px; height: 30px; vertical-align: -9px; margin-right: 4px; } .pesa small { display: block; margin-top: 4px; font: 500 11px var(--mono); color: #c9b98a; letter-spacing: .06em; }
 .pesa b { font: 600 22px/1.2 var(--hand); color: #f3d27a; }
 [data-pesar] { display: block; width: 100%; margin: 0 0 14px; background: linear-gradient(90deg, #a87a28, #e0b84c); color: #2a1a05; font-weight: 700; border: 0; box-shadow: 0 6px 18px rgba(200,150,40,.4); cursor: pointer; }
@@ -1598,35 +1600,39 @@ async function pesar(m, pesos) {
     svg.querySelector(".grieta").style.opacity = 0; svg.querySelectorAll(".plato text").forEach(t => t.style.opacity = "");
     svg.querySelector(".culete").classList.remove("sale"); pluma();
     const carga = der.querySelector(".carga"); carga.innerHTML = ""; pon(-14);
-    let rapido = reduceMotion; svg.onclick = () => rapido = true;
-    await sleep(rapido ? 0 : 500);
+    const rapido = !!window.balanzaRapida; // solo para pruebas: el ritmo es lento para que dé tiempo a leer
+    const tarjeta = (html, i) => pesa.innerHTML = `<div class="item">${html}<small>${i + 1} de ${pesos.length}</small></div>`;
+    await sleep(rapido ? 0 : 800);
     const total = pesos.reduce((t, p) => t + (p[0] === "culo" ? 0 : p[2] || 1), 0); let n = 0, roto = false;
     for (let i = 0; i < pesos.length; i++) {
       if (!m.isConnected) return;
       const [k, txt, veces = 1, pieza = k] = pesos[i];
-      pesa.innerHTML = `<svg class="ico" viewBox="0 0 20 20" aria-hidden="true">${ICONO[k]}</svg> ${esc(txt)}<small>${i + 1} de ${pesos.length}</small>`;
-      vibrar(10);
       if (k === "culo") {
         /* Lo último lo añade ella con su propio botón */
-        pesa.innerHTML = `Queda una última cosa por poner en la balanza…<small>${i + 1} de ${pesos.length}</small>`;
+        tarjeta(`Queda una última cosa por poner en la balanza…`, i);
         const antes = btn.onclick; btn.textContent = "Añadir tu culito"; btn.disabled = false;
         await new Promise(res => btn.onclick = res);
         btn.onclick = antes; btn.disabled = true; if (!m.isConnected) return;
-        pesa.innerHTML = `<svg class="ico" viewBox="0 0 20 20" aria-hidden="true">${ICONO.culo}</svg> ${esc(txt)}<small>${i + 1} de ${pesos.length}</small>`;
+        tarjeta(`<svg class="ico" viewBox="0 0 20 20" aria-hidden="true">${ICONO.culo}</svg> ${esc(txt)}`, i);
+        await sleep(rapido ? 0 : 900);
         const el = document.createElementNS(NS, "g"); el.setAttribute("class", "peso");
         el.innerHTML = `<g transform="translate(-16 ${48 - Math.ceil(n / 4) * 9}) scale(1.6)">${ICONO.culo}</g>`;
-        carga.appendChild(el); await sleep(rapido ? 200 : 700);
+        carga.appendChild(el); await sleep(rapido ? 0 : 900);
         await romper(); roto = true; continue;
       }
+      /* 1: aparece la tarjeta y se lee; 2: caen los dibujitos uno a uno; 3: pausa para leer */
+      tarjeta(`<svg class="ico" viewBox="0 0 20 20" aria-hidden="true">${ICONO[k]}</svg> ${esc(txt)}`, i);
+      await sleep(rapido ? 0 : 1300);
       for (let v = 0; v < veces; v++, n++) {
         const fila = Math.floor(n / 4), colu = n % 4, x = -27 + colu * 18 + (fila % 2) * 4.5, y = 70 - fila * 9;
         const el = document.createElementNS(NS, "g"); el.setAttribute("class", "peso");
         el.innerHTML = `<g transform="translate(${x - 7} ${y - 6}) scale(.7)">${ICONO[pieza]}</g>`;
         carga.appendChild(el);
         pon(-14 + 34 * Math.min(1, (n + 1) / total * 1.15));
-        await sleep(rapido ? 10 : 90);
+        vibrar(10); campanilla([[523.3 + n * 30, 0]]);
+        await sleep(rapido ? 0 : veces > 4 ? 220 : 450);
       }
-      await sleep(rapido ? 40 : 1100);
+      await sleep(rapido ? 0 : 1600 + txt.length * 30);
     }
     pesa.innerHTML = `<b>Tus esfuerzos pesan muchísimo más de lo que crees.</b>${roto ? "<small>Y tu culito, directamente, ha roto la balanza.</small>" : ""}`;
     if (!roto) izq.querySelector(".pluma-b").classList.add("vuela");
