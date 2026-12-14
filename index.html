@@ -323,7 +323,7 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 .balanza .vuela { animation: vuela 3s ease-in-out forwards; }
 @keyframes vuela { 30% { transform: translate(6px, -22px) rotate(-12deg); } 100% { transform: translate(-4px, -40px) rotate(10deg); opacity: .25; } }
 .pesa { background: #1a1430; color: #f5efe0; border-radius: 0 0 16px 16px; padding: 12px 14px; min-height: 64px; text-align: center; font-size: 15px; line-height: 1.35; }
-.pesa span { font-size: 18px; } .pesa small { display: block; margin-top: 4px; font: 500 11px var(--mono); color: #c9b98a; letter-spacing: .06em; }
+.pesa .ico { width: 30px; height: 30px; vertical-align: -9px; margin-right: 4px; } .pesa small { display: block; margin-top: 4px; font: 500 11px var(--mono); color: #c9b98a; letter-spacing: .06em; }
 .pesa b { font: 600 22px/1.2 var(--hand); color: #f3d27a; }
 [data-pesar] { display: block; width: 100%; margin: 0 0 14px; background: linear-gradient(90deg, #a87a28, #e0b84c); color: #2a1a05; font-weight: 700; border: 0; box-shadow: 0 6px 18px rgba(200,150,40,.4); cursor: pointer; }
 [data-pesar][disabled] { opacity: .5; cursor: default; }
@@ -528,11 +528,11 @@ const DIAS = {
                 "Un tema más, y luego otro. Yo te espero al final con un abrazo."],
         cancion: "There's Nothing Holdin' Me Back", artista: "Shawn Mendes",
         pesos: [
-          ["e", "Horas y horas en la sala de estudio", 2], ["e", "Todos los temas de AP", 10], ["g", "El esfuerzo que pones en cada entreno", 2],
-          ["a", "Los días que vas sin ganas, y vas igual"], ["a", "Los resúmenes que les haces a tus amigas"],
-          ["a", "Aunque sepas que te va a costar, sigues poniendo todo lo que tienes", 2], ["a", "Aunque dudes, sigues apostando"],
-          ["c", "Cada vez que sacas un rato para verme"], ["c", "Todo el tiempo que pasas conmigo"], ["c", "Tus besos", 2], ["c", "Tus abrazos", 2],
-          ["c", "La suerte que tengo de tenerte a mi lado", 3]
+          ["reloj", "Horas y horas en la sala de estudio", 2], ["libroAbierto", "Todos los temas de AP", 10, "libro"], ["pesa", "El esfuerzo que pones en cada entreno", 2],
+          ["zapa", "Los días que vas sin ganas, y vas igual"], ["resumen", "Los resúmenes que les haces a tus amigas"],
+          ["cima", "Aunque sepas que te va a costar, sigues poniendo todo lo que tienes", 2], ["dado", "Aunque dudes, sigues apostando"],
+          ["cita", "Cada vez que sacas un rato para verme"], ["reloj2", "Todo el tiempo que pasas conmigo"], ["beso", "Tus besos", 2], ["abrazo", "Tus abrazos", 2],
+          ["trebol", "La suerte que tengo de tenerte a mi lado", 3]
         ] },
   16: { tipo: "vale", titulo: "Vale por tranquilidad", que: "Media tarde sin que Alvarito te moleste", cond: "para estudiar en paz. Media. No prometo más." },
   17: { tipo: "pregunta", titulo: "Clase de Encantamientos", pregunta: "Mañana es el examen. ¿Qué te llevas?",
@@ -1351,7 +1351,7 @@ function showDay(d) {
       <button class="btn" data-llenar${hoy ? " disabled" : ""}>${hoy ? "Barriguita llena 💙" : "Llenar la barriguita 💧"}</button><p class="estado">${hoy ? msgDobby(dias.length) : ""}</p>`;
   }
   if (c.tipo === "balanza") body = `${ps(c.antes)}<div class="balanza">${escenaBalanza()}<div class="pesa" aria-live="polite">Toca el botón y mira hacia dónde se inclina</div></div>
-      <button class="btn" data-pesar>Ponerlo todo en la balanza ⚖️</button><div class="tras" hidden>${ps(c.texto)}
+      <button class="btn" data-pesar>Ponerlo todo en la balanza</button><div class="tras" hidden>${ps(c.texto)}
       <div class="cancion"><div class="disco"></div><div><b>${esc(c.cancion)}</b><span>${esc(c.artista)}</span></div></div>
       <a class="btn" target="_blank" rel="noopener" href="https://open.spotify.com/search/${encodeURIComponent(c.cancion + " " + c.artista)}">Para seguir estudiando: escúchala</a></div>`;
   if (c.tipo === "akaza") body = `<div class="akaza">${escenaAkaza()}<span class="toca">toca el cielo 🎆</span></div>${ps(c.texto)}`;
@@ -1504,9 +1504,25 @@ function escenaBalanza() {
   ${plato("der", "lo que haces|de verdad")}
 </svg>`;
 }
+/* Dibujitos de la balanza, en una caja de 20×20 */
+const ICONO = {
+  reloj: `<circle cx="10" cy="10" r="8" fill="#f5efe0" stroke="#9b2a3c" stroke-width="2"/><path d="M10 5 V10 L13.5 12" stroke="#9b2a3c" stroke-width="1.8" fill="none" stroke-linecap="round"/>`,
+  libroAbierto: `<path d="M2 5 Q10 2 10 6 Q10 2 18 5 V16 Q10 13.5 10 17 Q10 13.5 2 16Z" fill="#f5efe0" stroke="#9b2a3c" stroke-width="1.3" stroke-linejoin="round"/><path d="M10 6 V17 M4 8 Q7 7 8.5 8 M4 11 Q7 10 8.5 11 M11.5 8 Q13 7 16 8" stroke="#9b2a3c" stroke-width=".9" fill="none"/>`,
+  libro: `<rect x="2" y="5" width="16" height="10" rx="1.6" fill="#9b2a3c"/><rect x="2" y="12" width="16" height="3" fill="#f5efe0"/><path d="M5 8.5 H13" stroke="#f3d27a" stroke-width="1.2"/>`,
+  pesa: `<rect x="1.5" y="5" width="3.5" height="10" rx="1" fill="#d9822b"/><rect x="15" y="5" width="3.5" height="10" rx="1" fill="#d9822b"/><rect x="5" y="7" width="2.4" height="6" rx=".6" fill="#b8641c"/><rect x="12.6" y="7" width="2.4" height="6" rx=".6" fill="#b8641c"/><rect x="7.4" y="9" width="5.2" height="2" fill="#cfd6e0"/>`,
+  zapa: `<path d="M2 15 Q1.5 8 6 8 L9 10.5 Q13 11.5 17 12.5 Q19.5 13.5 18.5 15.5 H2Z" fill="#f5efe0" stroke="#2f6fc4" stroke-width="1.2" stroke-linejoin="round"/><path d="M2 16 H18.5" stroke="#2f6fc4" stroke-width="2.2"/><path d="M7 10 L8.5 9 M9 11 L10.5 10" stroke="#2f6fc4" stroke-width="1"/>`,
+  resumen: `<rect x="4" y="2" width="12" height="16" rx="1.5" fill="#f5efe0" stroke="#c9bfa8" stroke-width=".8"/><path d="M6.5 9 H13" stroke="#ffe066" stroke-width="2.6" opacity=".8"/><path d="M6.5 6 H13.5 M6.5 9 H13.5 M6.5 12 H13.5 M6.5 15 H10.5" stroke="#2f6fc4" stroke-width="1.1"/>`,
+  cima: `<path d="M1 18 L8 6 L11.5 11.5 L14 8.5 L19 18Z" fill="#8a9bb8"/><path d="M8 6 L10 9.4 L8.2 8.8 L6.2 9.8Z" fill="#f5efe0"/><path d="M14 8.5 V2" stroke="#f5efe0" stroke-width="1.1"/><path d="M14 2 L18.5 3.6 L14 5.2Z" fill="#c8323f"/>`,
+  dado: `<rect x="3" y="3" width="14" height="14" rx="3.2" fill="#f5efe0" stroke="#2f6fc4" stroke-width="1.3"/><circle cx="7" cy="7" r="1.4" fill="#2f6fc4"/><circle cx="10" cy="10" r="1.4" fill="#2f6fc4"/><circle cx="13" cy="13" r="1.4" fill="#2f6fc4"/>`,
+  cita: `<rect x="3" y="4" width="14" height="13" rx="2" fill="#f5efe0"/><path d="M3 8 V6 Q3 4 5 4 H15 Q17 4 17 6 V8Z" fill="#c8323f"/><path d="M7 2.5 V5.5 M13 2.5 V5.5" stroke="#5a2a2a" stroke-width="1.4" stroke-linecap="round"/><path d="M10 15.5 C6 12.5 7 9.6 8.6 9.9 Q9.6 10.1 10 11.1 Q10.4 10.1 11.4 9.9 C13 9.6 14 12.5 10 15.5Z" fill="#ff6b8b"/>`,
+  reloj2: `<path d="M5 2 H15 M5 18 H15" stroke="#e8b64c" stroke-width="2" stroke-linecap="round"/><path d="M6 3 Q6 8 10 10 Q6 12 6 17 H14 Q14 12 10 10 Q14 8 14 3Z" fill="#f5efe0" opacity=".92"/><path d="M7.4 16.2 Q10 12.8 12.6 16.2Z M8.6 5 H11.4 Q11 7 10 8 Q9 7 8.6 5Z" fill="#ff8fab"/>`,
+  beso: `<path d="M1.5 10 Q5.5 4.5 10 7.6 Q14.5 4.5 18.5 10 Q14.5 16.5 10 15.4 Q5.5 16.5 1.5 10Z" fill="#e2485f"/><path d="M2.4 10 Q10 12.2 17.6 10" stroke="#a52a3e" stroke-width="1.1" fill="none"/><ellipse cx="7" cy="12.6" rx="2" ry=".8" fill="#fff" opacity=".35"/>`,
+  abrazo: `<path d="M8 16 C2 12 3 6 6 6.5 Q7.6 6.8 8 8.5 Q8.4 6.8 10 6.5 C13 6 14 12 8 16Z" fill="#ff8fab"/><path d="M12.5 17.5 C6.5 13.5 7.5 7.5 10.5 8 Q12.1 8.3 12.5 10 Q12.9 8.3 14.5 8 C17.5 7.5 18.5 13.5 12.5 17.5Z" fill="#ff4f7b"/>`,
+  trebol: `<g fill="#4caf6a"><circle cx="7" cy="7" r="3.5"/><circle cx="13" cy="7" r="3.5"/><circle cx="7" cy="13" r="3.5"/><circle cx="13" cy="13" r="3.5"/></g><circle cx="10" cy="10" r="1.4" fill="#2e7d46"/><path d="M11 11 Q13 15.5 16 18.5" stroke="#2e7d46" stroke-width="1.5" fill="none" stroke-linecap="round"/>`,
+};
 async function pesar(m, pesos) {
   const btn = m.querySelector("[data-pesar]"), pesa = m.querySelector(".pesa"), svg = m.querySelector(".balanza svg");
-  const NS = "http://www.w3.org/2000/svg", col = { e: "#9b2a3c", g: "#d9822b", a: "#2f6fc4", c: "#ff6b8b" }, emo = { e: "📚", g: "💪", a: "✨", c: "❤️" };
+  const NS = "http://www.w3.org/2000/svg";
   const izq = svg.querySelector(".plato.izq"), der = svg.querySelector(".plato.der"), astil = svg.querySelector(".astil");
   const pon = a => {
     const t = a * Math.PI / 180, dx = BAL.L * Math.cos(t), dy = BAL.L * Math.sin(t);
@@ -1524,14 +1540,13 @@ async function pesar(m, pesos) {
     const total = pesos.reduce((t, p) => t + (p[2] || 1), 0); let n = 0;
     for (let i = 0; i < pesos.length; i++) {
       if (!m.isConnected) return;
-      const [k, txt, veces = 1] = pesos[i];
-      pesa.innerHTML = `<span>${emo[k]}</span> ${esc(txt)}<small>${i + 1} de ${pesos.length}</small>`;
+      const [k, txt, veces = 1, pieza = k] = pesos[i];
+      pesa.innerHTML = `<svg class="ico" viewBox="0 0 20 20" aria-hidden="true">${ICONO[k]}</svg> ${esc(txt)}<small>${i + 1} de ${pesos.length}</small>`;
       vibrar(10);
       for (let v = 0; v < veces; v++, n++) {
-        const fila = Math.floor(n / 4), colu = n % 4, x = -27 + colu * 18 + (fila % 2) * 4.5, y = 70 - fila * 7;
+        const fila = Math.floor(n / 4), colu = n % 4, x = -27 + colu * 18 + (fila % 2) * 4.5, y = 70 - fila * 9;
         const el = document.createElementNS(NS, "g"); el.setAttribute("class", "peso");
-        el.innerHTML = k === "c" ? `<text x="${x}" y="${y + 6}" text-anchor="middle" font-size="10" fill="${col.c}">♥</text>`
-          : `<rect x="${x - 8}" y="${y}" width="16" height="6" rx="1.2" fill="${col[k]}"/><path d="M${x - 6} ${y + 3} H${x + 6}" stroke="#fff" stroke-opacity=".5" stroke-width=".8"/>`;
+        el.innerHTML = `<g transform="translate(${x - 7} ${y - 6}) scale(.7)">${ICONO[pieza]}</g>`;
         carga.appendChild(el);
         pon(-14 + 34 * Math.min(1, (n + 1) / total * 1.15));
         await sleep(rapido ? 10 : 90);
