@@ -428,6 +428,71 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 .perg .firma-hp.on { opacity: 1; }
 .perg .salta { position: absolute; top: 6px; right: 10px; font: 11px var(--mono); color: #8a6a3a; }
 
+.mapa { position: relative; margin: 0 0 12px; perspective: 1100px; }
+.mapa svg { display: block; width: 100%; height: auto; border-radius: 6px; box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+.mapa .tapa { position: absolute; inset: 0; display: flex; pointer-events: none; }
+.mapa .hoja { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 0 10px; color: #4a2e1a; font: italic 600 25px/1.05 var(--serif);
+  background: radial-gradient(circle at 50% 40%, #f0ddb0, #dcc08a 70%, #b8955a); border: 1px solid #8a6a3a; box-shadow: inset 0 0 30px rgba(90,60,20,.35);
+  backface-visibility: hidden; -webkit-backface-visibility: hidden; transition: transform 1.4s cubic-bezier(.6,.05,.3,1); }
+.mapa .hoja small { font: 600 15px Caveat, cursive; color: #6b4a2a; margin-top: 10px; }
+.mapa .hoja.izq { transform-origin: left center; text-align: right; border-radius: 6px 0 0 6px; }
+.mapa .hoja.der { transform-origin: right center; text-align: left; border-radius: 0 6px 6px 0; }
+.mapa.abierto .hoja.izq { transform: rotateY(-178deg); }
+.mapa.abierto .hoja.der { transform: rotateY(178deg); }
+.mapa .tinta { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.mapa.vivo .tinta { animation: traza 1.8s var(--d) ease-out forwards; }
+.mapa .rot { opacity: 0; }
+.mapa.vivo .rot { animation: aparece .9s var(--d) forwards; }
+.mapa .capa { transition: opacity 1.2s; }
+.mapa.borra .capa { opacity: 0; }
+.mapa .huellas g { transition: opacity 1.4s; }
+.mapa .huellas g.fuera { opacity: 0; }
+.mapa .alv { opacity: 0; transition: opacity .6s; }
+.mapa .alv.on { opacity: 1; }
+.mapa .cora-m { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.mapa .cora-m.on { animation: traza 1.2s ease-out forwards, relleno .8s 1s forwards; }
+@keyframes relleno { to { fill: #c8323f; } }
+.mapa .ondam { transform-box: fill-box; transform-origin: center; animation: ondam 2s ease-out infinite; }
+@keyframes ondam { from { transform: scale(1); opacity: .9; } to { transform: scale(3.4); opacity: 0; } }
+.mapa .paseo { animation: paseo 7s ease-in-out infinite alternate; }
+@keyframes paseo { to { transform: translateX(40px); } }
+.rastro { text-align: center; font: 600 19px Caveat, cursive; color: #6b4a2a; min-height: 26px; margin: 4px 0 10px; }
+.btn.juro { display: block; width: 100%; text-align: center; background: #4a2e1a; color: #f3e3b5; font: italic 15px var(--serif); margin-top: 10px; }
+.snitch-j { position: relative; margin: 0 0 12px; }
+.snitch-j svg { display: block; width: 100%; height: auto; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,.35); touch-action: manipulation; -webkit-tap-highlight-color: transparent; cursor: crosshair; }
+.snitch-j .marcador { position: absolute; top: 10px; right: 12px; display: flex; gap: 6px; }
+.snitch-j .marcador i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #f3d27a; transition: background .3s; }
+.snitch-j .marcador i.on { background: radial-gradient(circle at 35% 30%, #fff6c8, #f3c845 50%, #a8761a); }
+.snitch-j .ala { transform-box: fill-box; animation: aletea .12s ease-in-out infinite alternate; }
+.snitch-j .ala.izq { transform-origin: right center; } .snitch-j .ala.der { transform-origin: left center; }
+@keyframes aletea { to { transform: scaleY(.25); } }
+.snitch-j .chispa { fill: #ffe7a0; animation: chispa .7s ease-out forwards; }
+@keyframes chispa { to { opacity: 0; r: .2; } }
+.snitch-j .fallo { fill: none; stroke: #fff; stroke-width: 1.5; animation: fallo .6s ease-out forwards; transform-box: fill-box; transform-origin: center; }
+@keyframes fallo { to { transform: scale(3); opacity: 0; } }
+.snitch-j .cuerpo { transition: transform .9s cubic-bezier(.3,1.5,.5,1); }
+.snitch-j .final .cuerpo { transform: scale(3.2); }
+.snitch-j .final .ala { animation: none; transition: transform .6s; }
+.snitch-j .abre .ala.izq, .snitch-j .abre .ala.der { transform: scaleY(.1); }
+.snitch-j .mitad { transition: transform .8s cubic-bezier(.3,1.4,.5,1); }
+.snitch-j .abre .mitad.arr { transform: translateY(-7px) rotate(-14deg); }
+.snitch-j .abre .mitad.aba { transform: translateY(7px) rotate(10deg); }
+.snitch-j .abre .grabado { opacity: 0; }
+.snitch-j .abre .dentro { opacity: 1; transition: opacity .5s .3s; }
+.sello-si { display: inline-block; margin-top: 12px; border: 3px solid #c8323f; color: #c8323f; font: 800 15px var(--mono); letter-spacing: .04em; padding: 6px 12px; border-radius: 6px; transform: rotate(-6deg); animation: sella .5s .5s cubic-bezier(.3,1.6,.5,1) both; }
+@keyframes sella { from { opacity: 0; transform: rotate(-6deg) scale(2.6); } to { opacity: 1; transform: rotate(-6deg) scale(1); } }
+.pide { margin: 14px 0; } .pide .por { font: 600 12px var(--mono); letter-spacing: .12em; color: var(--rose); text-transform: uppercase; margin-bottom: 8px; }
+.pedidos { display: flex; flex-wrap: wrap; gap: 6px; }
+.pedidos button { padding: 9px 13px; border-radius: 999px; border: 1.5px solid var(--paper-2); background: #fff; font-size: 15px; }
+.pide form { display: flex; gap: 6px; margin-top: 8px; }
+.pide input { flex: 1; min-width: 0; padding: 10px 12px; border-radius: 999px; border: 1.5px solid var(--paper-2); font-size: 16px; }
+.pide form button { padding: 0 16px; border-radius: 999px; background: var(--ink); color: var(--paper); font-size: 15px; }
+.resp { min-height: 52px; margin: 12px 0 0; text-align: center; }
+.resp span { display: block; font: italic 15px var(--serif); color: var(--ink-soft); }
+.resp b { display: block; font: 600 24px Caveat, cursive; color: #c8323f; }
+.resp.pop b { animation: sella .45s cubic-bezier(.3,1.6,.5,1) both; }
+@media (prefers-reduced-motion: reduce) { .mapa.vivo .tinta, .mapa .cora-m.on { stroke-dashoffset: 0; } .mapa.vivo .rot { opacity: 1; } .mapa .cora-m.on { fill: #c8323f; } }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
@@ -543,7 +608,11 @@ const DIAS = {
           ["cita", "Cada vez que sacas un rato para verme"], ["reloj2", "Todo el tiempo que pasas conmigo"], ["beso", "Tus besos", 2], ["abrazo", "Tus abrazos", 2],
           ["trebol", "La suerte que tengo de tenerte a mi lado", 3], ["culo", "Tu culito"]
         ] },
-  16: { tipo: "vale", titulo: "Vale por tranquilidad", que: "Media tarde sin que Alvarito te moleste", cond: "para estudiar en paz. Media. No prometo más." },
+  16: { tipo: "snitch", titulo: "Atrapa la snitch",
+    texto: ["¡Ciento cincuenta puntos para Adri! Y como la de Harry, esta snitch también guardaba algo dentro:"],
+    que: "Una tarde entera para ti", cond: "No te molesto, hago todo lo que necesites y a todo lo que me pidas solo puedo responder que sí.",
+    canje: "una tarde entera en la que solo puedes decirme que sí",
+    pide: ["¿Me traes un café?", "¿Me haces la cena?", "¿Me das un masaje?", "¿Vemos lo que yo elija?", "¿Me tomas la lección?"] },
   17: { tipo: "pregunta", titulo: "Clase de Encantamientos", pregunta: "Mañana es el examen. ¿Qué te llevas?",
         opciones: ["Felix Felicis (suerte líquida)", "Expecto Patronum (contra los nervios)", "Accio aprobado"], correcta: -1,
         bien: "Buena elección. Aunque te cuento un secreto: no te hace falta magia. Lo llevas preparado." },
@@ -1365,7 +1434,21 @@ function showDay(d) {
       <a class="btn" target="_blank" rel="noopener" href="https://open.spotify.com/search/${encodeURIComponent(c.cancion + " " + c.artista)}">Para seguir estudiando: escúchala</a></div>`;
   if (c.tipo === "akaza") body = `<div class="akaza">${escenaAkaza()}<span class="toca">toca el cielo 🎆</span></div>${ps(c.texto)}`;
   if (c.tipo === "estudio") body = `<div class="estudio">${escenaEstudio()}</div>${ps(c.texto)}`;
-  const firma = ["carta", "especial", "plan", "estudio", "akaza", "balanza"].includes(c.tipo) ? `<div class="firma">${esc(CONFIG.firma)}</div>` : "";
+  if (c.tipo === "mapa") body = `<div class="mapa">${escenaMapa()}<div class="tapa" aria-hidden="true">
+      <div class="hoja izq">El mapa<small>Lunático · Colagusano</small></div><div class="hoja der">del merodeador<small>Canuto · Cornamenta</small></div></div></div>
+      <p class="rastro" aria-live="polite">Saca la varita y díselo al pergamino</p>
+      <button class="btn juro" data-juro>«Juro solemnemente que mis intenciones son buenas»</button>
+      <div class="tras" hidden>${ps(c.texto)}<div class="vale${store.get("canjeados", []).includes(d) ? " used" : ""}"><div class="por">VALE POR</div><div class="que">${esc(c.que)}</div><div class="cond">${esc(c.cond)}</div></div>
+      <button class="btn" data-canjear>Canjear ahora</button><button class="btn juro" data-trav>Travesura realizada</button></div>`;
+  if (c.tipo === "snitch") body = `<div class="snitch-j">${escenaSnitch()}<div class="marcador" aria-hidden="true"><i></i><i></i><i></i></div></div>
+      <p class="rastro" aria-live="polite">Atrapa la snitch dorada tres veces y el premio es tuyo</p>
+      <button class="btn juro" data-jugar>Empezar el partido</button>
+      <div class="tras" hidden>${ps(c.texto)}<div class="vale${store.get("canjeados", []).includes(d) ? " used" : ""}"><div class="por">VALE POR</div><div class="que">${esc(c.que)}</div><div class="cond">${esc(c.cond)}</div>
+        <div class="sello-si">SOLO PUEDO DECIR QUE SÍ</div><div class="jura">«Juro solemnemente que lo cumpliré»</div></div>
+        <div class="pide"><div class="por">Pruébalo: pídeme lo que quieras</div><div class="pedidos">${c.pide.map(p => `<button>${esc(p)}</button>`).join("")}</div>
+        <form><input maxlength="90" placeholder="O escríbelo tú…" aria-label="Pídeme lo que quieras"><button>Pedir</button></form><p class="resp" aria-live="polite"></p></div>
+        <button class="btn" data-canjear>Canjear ahora</button></div>`;
+  const firma = ["carta", "especial", "plan", "estudio", "akaza", "balanza", "mapa", "snitch"].includes(c.tipo) ? `<div class="firma">${esc(CONFIG.firma)}</div>` : "";
   m.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="t${d}">
     <button class="x" aria-label="Cerrar">×</button>
     <div class="dia">${ACEBO}${d} de diciembre</div><h2 id="t${d}">${esc(c.titulo)}</h2>${body}${firma}</div>`;
@@ -1390,7 +1473,7 @@ function showDay(d) {
     const can = store.get("canjeados", []); if (!can.includes(d)) { can.push(d); store.set("canjeados", can); }
     m.querySelector(".vale").classList.add("used");
     const extra = (c.elige || []).map(g => `\n${g.grupo}: ${sel[g.grupo]}`).join("");
-    const txt = `Vengo a canjear mi vale del día ${d}: ${c.que} 😌${extra}`;
+    const txt = `Vengo a canjear mi vale del día ${d}: ${c.canje || c.que} 😌${extra}`;
     open(`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(txt)}`, "_blank");
   };
   m.querySelectorAll(".opts button").forEach(b => b.onclick = () => {
@@ -1414,6 +1497,8 @@ function showDay(d) {
 
   if (c.tipo === "hp") escribirCarta(m, c.texto);
   if (c.tipo === "balanza") pesar(m, c.pesos);
+  if (c.tipo === "mapa") merodear(m);
+  if (c.tipo === "snitch") quidditch(m);
   if (c.tipo === "akaza") {
     const notas = [1046.5, 1174.7, 1318.5, 1568, 1760, 2093], paletas = [["#ff8fab", "#ffd1dc", "#fff"], ["#ffd166", "#fff3c4", "#fff"], ["#8fd3ff", "#e0f4ff", "#fff"], ["#c8323f", "#ff8fab", "#ffd166"]];
     m.querySelector(".akaza svg").onclick = e => {
@@ -1483,6 +1568,173 @@ function adri(A, o = {}) {
 ${o.estudia ? `    <path d="M190 157 Q196 161.5 202 157" fill="none" stroke="#b0485a" stroke-width="2.4" stroke-linecap="round"/>` : `    <path d="M188 155 Q196 164 204 155" fill="#c9566a" stroke="#b0485a" stroke-width="2" stroke-linejoin="round"/>
     <ellipse cx="200" cy="160.5" rx="3.6" ry="3" fill="#ff8fa3"/>`}
 `;
+}
+/* Día 16: juego de la snitch. Tres capturas, cada una más rápida; al final se abre y dentro está el vale */
+function escenaSnitch() {
+  const R = rng(16); let est = "";
+  for (let i = 0; i < 30; i++) est += `<circle class="brillo" style="--d:${(-R() * 4).toFixed(2)}s" cx="${(R() * 320).toFixed(1)}" cy="${(R() * 130).toFixed(1)}" r="${(.4 + R() * .9).toFixed(2)}" fill="#fff"/>`;
+  const aros = (xs, h) => xs.map((x, i) => `<path d="M${x} 262 V${h[i]}" stroke="#c9a46a" stroke-width="2"/><circle cx="${x}" cy="${h[i] - 9}" r="9" fill="none" stroke="#e8c36a" stroke-width="2.4"/>`).join("");
+  const grada = (x, c) => `<path d="M${x} 262 V214 h44 V262Z" fill="#3a2a40"/><path d="M${x + 4} 214 V196 h14 l-7 8 7 8 h-14" fill="${c}"/><path d="M${x + 26} 214 V200 h14 l-7 7 7 7 h-14" fill="#e8c36a"/>`;
+  return `<svg viewBox="0 0 320 300" role="img" aria-label="Un campo de quidditch al atardecer con la snitch dorada volando">
+  <defs>
+    <linearGradient id="snC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16204a"/><stop offset=".55" stop-color="#5a3a6e"/><stop offset=".85" stop-color="#e98a5a"/><stop offset="1" stop-color="#f6c27a"/></linearGradient>
+    <radialGradient id="snO" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff6c8"/><stop offset=".45" stop-color="#f3c845"/><stop offset="1" stop-color="#a8761a"/></radialGradient>
+  </defs>
+  <rect width="320" height="300" fill="url(#snC)"/>${est}
+  <path d="M0 220 Q60 200 120 214 T240 208 T320 216 V300 H0Z" fill="#2b2240" opacity=".8"/>
+  ${grada(102, "#9b2a3c")}${grada(174, "#2f5a9b")}
+  <ellipse cx="160" cy="292" rx="210" ry="40" fill="#2e6b3e"/><ellipse cx="160" cy="292" rx="60" ry="10" fill="none" stroke="#e6f2d8" stroke-width="1" opacity=".5"/>
+  ${aros([28, 48, 68], [182, 160, 196])}${aros([252, 272, 292], [196, 160, 182])}
+  <g class="fallos"></g><g class="estela"></g>
+  <g class="snitch" transform="translate(160 120)"><g class="cuerpo">
+    <path class="ala izq" d="M-6 -2 C-20 -16 -36 -14 -40 -8 C-30 -8 -22 -4 -6 2Z M-8 0 C-22 -6 -32 -2 -34 2" fill="#fbf6e6" stroke="#d9c79a" stroke-width=".8"/>
+    <path class="ala der" d="M6 -2 C20 -16 36 -14 40 -8 C30 -8 22 -4 6 2Z M8 0 C22 -6 32 -2 34 2" fill="#fbf6e6" stroke="#d9c79a" stroke-width=".8"/>
+    <g class="dentro" opacity="0"><path d="M0 4 C-7 -1 -6 -7 -2.5 -6.5 Q-.6 -6 0 -4.2 Q.6 -6 2.5 -6.5 C6 -7 7 -1 0 4Z" fill="#ff4f7b"/></g>
+    <path class="mitad arr" d="M-8 0 A8 8 0 0 1 8 0Z" fill="url(#snO)" stroke="#a8761a" stroke-width=".6"/>
+    <path class="mitad aba" d="M-8 0 A8 8 0 0 0 8 0Z" fill="url(#snO)" stroke="#a8761a" stroke-width=".6"/>
+    <path class="grabado" d="M-5 -3 Q0 -6 5 -3 M-5 3 Q0 6 5 3" stroke="#a8761a" stroke-width=".6" fill="none"/>
+  </g></g>
+</svg>`;
+}
+function quidditch(m) {
+  const svg = m.querySelector(".snitch-j svg"), sn = svg.querySelector(".snitch"), cuerpo = svg.querySelector(".cuerpo"), txt = m.querySelector(".rastro");
+  const btn = m.querySelector("[data-jugar]"), marcas = m.querySelectorAll(".marcador i"), NS = "http://www.w3.org/2000/svg";
+  const VEL = [1.5, 2.3, 3.1], FALLOS = ["¡Casi!", "Por un pelo…", "Esa snitch es muy escurridiza", "Harry tardó más, tranquila", "¡Uy! Otra vez"];
+  let x = 160, y = 120, tx = 160, ty = 120, vel = 0, t0 = 0, cazadas = 0, activo = false, ayuda = false, last = 0, raf = 0, n = 0;
+  const pon = () => sn.setAttribute("transform", `translate(${x.toFixed(1)} ${(y + Math.sin(n / 9) * 4).toFixed(1)})`);
+  const nuevo = () => { tx = 24 + Math.random() * 272; ty = 24 + Math.random() * 170; };
+  const paso = t => {
+    if (!m.isConnected) return;
+    const dt = Math.min(3, (t - (last || t)) / 16.7); last = t; n++;
+    const dx = tx - x, dy = ty - y, d = Math.hypot(dx, dy);
+    if (d < 10 || Math.random() < .006 * (cazadas + 1)) nuevo(); else { x += dx / d * vel * dt; y += dy / d * vel * dt; }
+    if (!ayuda && t - t0 > 14000) { ayuda = true; vel *= .65; txt.textContent = "La snitch se está cansando… ¡ahora!"; }
+    if (n % 3 === 0) { const e = document.createElementNS(NS, "circle"); e.setAttribute("cx", x); e.setAttribute("cy", y); e.setAttribute("r", 1.6); e.setAttribute("class", "chispa"); svg.querySelector(".estela").appendChild(e); setTimeout(() => e.remove(), 700); }
+    pon(); if (activo) raf = requestAnimationFrame(paso);
+  };
+  const ronda = () => { vel = VEL[cazadas]; ayuda = false; activo = true; last = 0; t0 = performance.now(); nuevo(); raf = requestAnimationFrame(paso); };
+  btn.onclick = () => {
+    btn.style.display = "none"; cazadas = 0; marcas.forEach(i => i.classList.remove("on"));
+    sn.classList.remove("final"); cuerpo.classList.remove("abre"); m.querySelector(".tras").hidden = true;
+    x = 160; y = 120; txt.textContent = "¡La snitch está suelta! Tócala para atraparla"; campanilla([[784, 0], [1046.5, .1]]); vibrar(15); ronda();
+  };
+  svg.addEventListener("pointerdown", async e => {
+    if (!activo) return;
+    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+    if (Math.hypot(p.x - x, p.y - y) > 28) {
+      const f = document.createElementNS(NS, "circle"); f.setAttribute("cx", p.x); f.setAttribute("cy", p.y); f.setAttribute("r", 6); f.setAttribute("class", "fallo");
+      svg.querySelector(".fallos").appendChild(f); setTimeout(() => f.remove(), 600);
+      txt.textContent = FALLOS[Math.floor(Math.random() * FALLOS.length)]; return;
+    }
+    activo = false; cancelAnimationFrame(raf); marcas[cazadas].classList.add("on"); cazadas++;
+    fx(e.clientX, e.clientY, 45, ["#ffd166", "#fff3c4", "#f3c845", "#ffffff"], 1.1);
+    campanilla([[1046.5, 0], [1318.5, .08], [1568, .16]]); vibrar([20, 40, 20]);
+    if (cazadas < 3) {
+      txt.textContent = cazadas === 1 ? "¡Una! Ahora se va a escapar más rápido…" : "¡Dos! Queda la última, la más rápida…";
+      await sleep(1300); if (m.isConnected) ronda(); return;
+    }
+    txt.innerHTML = "<b>¡La has atrapado!</b> Espera… se está abriendo";
+    for (let k = 1; k <= 30; k++) { x += (160 - x) / (31 - k); y += (130 - y) / (31 - k); n = 0; pon(); await sleep(25); }
+    sn.classList.add("final"); await sleep(900);
+    cuerpo.classList.add("abre"); campanilla([[784, 0], [988, .15], [1175, .3], [1568, .5], [2093, .75]]); vibrar([40, 60, 40, 60, 120]);
+    const b = sn.getBoundingClientRect(); fx(b.left + b.width / 2, b.top + b.height / 2, 80, ["#ff8fab", "#ffd166", "#fff3c4", "#ffffff"], 1.3);
+    txt.innerHTML = "«Me abro al cierre»";
+    await sleep(1200); if (!m.isConnected) return;
+    m.querySelector(".tras").hidden = false; btn.textContent = "Jugar otra vez"; btn.style.display = "";
+  });
+  /* Pruébalo: a todo lo que pida, la respuesta es sí */
+  const SI = ["Sí.", "Sí, ahora mismo.", "Sí, por supuesto.", "Sí. No me dejan decir otra cosa.", "Sí, sí y sí."];
+  let k = 0; const resp = m.querySelector(".resp");
+  const pedir = t => {
+    t = t.trim(); if (!t) return;
+    resp.innerHTML = `<span>«${esc(t)}»</span><b>Alvarito: ${SI[k++ % SI.length]}</b>`;
+    resp.classList.remove("pop"); void resp.offsetWidth; resp.classList.add("pop");
+    campanilla([[1318.5, 0], [1568, .08]]); vibrar(12);
+  };
+  m.querySelectorAll(".pedidos button").forEach(b => b.onclick = () => pedir(b.textContent));
+  const f = m.querySelector(".pide form"); f.onsubmit = e => { e.preventDefault(); pedir(f.querySelector("input").value); f.querySelector("input").value = ""; };
+}
+/* Día 16 (sin usar por ahora): el mapa del merodeador. Se despliega, la tinta dibuja el castillo y las huellas de Alvarito van hasta Adri */
+function escenaMapa() {
+  const T = (d, x, y, t, s = 10, extra = "") => `<text class="rot" style="--d:${d}s" x="${x}" y="${y}" text-anchor="middle" font-family="Fraunces, serif" font-style="italic" font-size="${s}" fill="#4a2e1a" ${extra}>${t}</text>`;
+  const L = (d, p, w = 1.3) => `<path class="tinta" style="--d:${d}s" pathLength="1" d="${p}" fill="none" stroke="#4a2e1a" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const nombre = (x, y, t, sub = "") => `<g transform="translate(${x} ${y})"><circle r="3" fill="#9b2a3c"/><circle class="ondam" r="3" fill="none" stroke="#9b2a3c"/>
+      <g transform="translate(6 -14)"><rect width="${t.length * 5 + 10}" height="12" rx="2" fill="#f3e3b5" stroke="#4a2e1a" stroke-width=".8"/><text x="5" y="9.5" font-family="Caveat, cursive" font-size="11.5" fill="#4a2e1a">${t}</text></g>
+      ${sub ? `<text x="-14" y="13" font-family="Caveat, cursive" font-size="10" fill="#6b4a2a">${sub}</text>` : ""}</g>`;
+  return `<svg viewBox="0 0 320 380" role="img" aria-label="El mapa del merodeador: las huellas de Alvarito cruzan el castillo hasta la sala de estudio donde está Adri">
+  <defs><radialGradient id="mpF" cx=".5" cy=".45" r=".75"><stop offset="0" stop-color="#f3e2b6"/><stop offset=".7" stop-color="#e2c690"/><stop offset="1" stop-color="#b8955a"/></radialGradient></defs>
+  <rect width="320" height="380" fill="url(#mpF)"/>
+  <path d="M107 0 V380 M213 0 V380" stroke="#a7844c" stroke-width=".8" opacity=".5"/>
+  <g class="capa">
+    ${T(.1, 160, 24, "Los señores Lunático, Colagusano, Canuto y Cornamenta", 8.5)}
+    ${T(.4, 160, 42, "presentan EL MAPA DE ADRI", 13, 'font-weight="600"')}
+    ${L(.4, "M70 50 H250", .6)}
+    ${L(0, "M20 60 H140 V150 H20Z")}${L(.6, "M30 72 H74 M30 84 H74 M30 96 H74 M86 72 H130 M86 84 H130 M86 96 H130", .8)}${T(1.6, 80, 142, "Biblioteca")}
+    ${L(.2, "M226 160 H170 V60 H300 V160 H246")}${L(.8, "M184 80 h22 v12 h-22z M184 120 h22 v12 h-22z M268 128 h18 v12 h-18z", .8)}${T(1.8, 235, 74, "Sala de estudio")}
+    ${L(.4, "M20 170 H122 V250 H20Z")}${L(1, "M50 214 Q64 238 78 214Z M46 214 H82 M58 208 q3 -6 0 -10 M68 208 q3 -6 0 -10", .9)}${T(1.9, 71, 244, "Cocinas")}
+    ${L(.6, "M196 204 H300 V262 H196Z")}${L(1.2, "M228 234 H268 M224 226 v16 M272 226 v16 M218 230 v8 M278 230 v8", 1.4)}${T(2, 248, 256, "Gimnasio")}
+    ${L(.9, "M136 252 h10 v-8 h10 v-8 h10 v-8 h10 v-8", 1)}
+    ${L(1.1, "M150 330 V262 M170 330 V262 M150 205 V176 H226 V160 M170 205 V192 H246 V160", .7)}
+    ${L(.3, "M120 330 H150 M170 330 H200 V370 H120Z")}${T(1.5, 136, 354, "Entrada", 9)}
+    ${L(1.3, "M30 300 q10 -6 20 0 t20 0 t20 0 t20 0 M30 314 q10 -6 20 0 t20 0 t20 0 t20 0 M30 328 q10 -6 20 0 t20 0 t20 0 t20 0", .8)}${T(2.2, 70, 348, "Lago negro", 9)}
+    ${L(1.4, "M270 300 V340 M250 320 H290 M270 300 l-4 10 h8z", .8)}${T(2.2, 270, 296, "N", 8)}
+    <g class="rot" style="--d:2.6s">${nombre(40, 118, "Hermione Granger")}</g>
+    <g class="rot" style="--d:2.9s"><g class="paseo">${nombre(36, 194, "Dobby")}</g></g>
+    <g class="rot" style="--d:3.2s">${nombre(226, 102, "Adri", "estudiando (otra vez)")}</g>
+    <g class="huellas"></g>
+    <g class="alv" transform="translate(160 356)"><g transform="translate(-58 -16)"><rect width="50" height="12" rx="2" fill="#f3e3b5" stroke="#4a2e1a" stroke-width=".8"/><text x="5" y="9.5" font-family="Caveat, cursive" font-size="11.5" fill="#4a2e1a">Alvarito</text></g></g>
+    <path class="cora-m" pathLength="1" d="M244 134 C234 127 236 119 241 120 Q243.5 120.5 244 123 Q244.5 120.5 247 120 C252 119 254 127 244 134Z" fill="none" stroke="#9b2a3c" stroke-width="1.8" stroke-linejoin="round"/>
+  </g>
+</svg>`;
+}
+async function merodear(m) {
+  const box = m.querySelector(".mapa"), svg = box.querySelector("svg"), txt = m.querySelector(".rastro"), juro = m.querySelector("[data-juro]");
+  const huellas = svg.querySelector(".huellas"), alv = svg.querySelector(".alv"), cora = svg.querySelector(".cora-m"), NS = "http://www.w3.org/2000/svg";
+  const PIE = `<ellipse cy="1" rx="1.7" ry="2.6" fill="#4a2e1a"/><circle cy="-3.4" r="1.2" fill="#4a2e1a"/>`;
+  const camino = [[160, 362], [160, 262], [146, 232], [160, 200], [160, 184], [236, 184], [236, 150], [218, 128]];
+  const pasos = [];
+  for (let k = 0; k < camino.length - 1; k++) {
+    const [x1, y1] = camino[k], [x2, y2] = camino[k + 1], l = Math.hypot(x2 - x1, y2 - y1), a = Math.atan2(y2 - y1, x2 - x1);
+    for (let s = 0; s < l; s += 8) pasos.push([x1 + (x2 - x1) * s / l, y1 + (y2 - y1) * s / l, a]);
+  }
+  pasos.push([...camino[camino.length - 1], pasos[pasos.length - 1][2]]);
+  juro.onclick = async () => {
+    juro.style.display = "none"; vibrar(15);
+    const r = box.getBoundingClientRect(); fx(r.left + r.width / 2, r.top + r.height / 2, 50, ["#6b4a2a", "#c9a46a", "#fff3c4", "#ffffff"]);
+    campanilla([[659.3, 0], [784, .12], [987.8, .24], [1318.5, .4]]);
+    txt.textContent = "El pergamino te ha reconocido…";
+    box.classList.remove("borra"); box.classList.add("abierto");
+    await sleep(1400); if (!m.isConnected) return;
+    box.classList.add("vivo"); txt.textContent = "La tinta empieza a dibujar el castillo…";
+    await sleep(4200); if (!m.isConnected) return;
+    txt.textContent = "Alguien acaba de entrar en el mapa…";
+    huellas.innerHTML = ""; alv.classList.add("on");
+    for (let i = 0; i < pasos.length; i++) {
+      if (!m.isConnected) return;
+      const [x, y, a] = pasos[i], lado = i % 2 ? 3 : -3;
+      const g = document.createElementNS(NS, "g");
+      g.setAttribute("transform", `translate(${(x - Math.sin(a) * lado).toFixed(1)} ${(y + Math.cos(a) * lado).toFixed(1)}) rotate(${(a * 180 / Math.PI + 90).toFixed(0)})`);
+      g.innerHTML = PIE; huellas.appendChild(g); setTimeout(() => g.classList.add("fuera"), 2600);
+      alv.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
+      if (i === 10) txt.textContent = "Es Alvarito. Y va directo a la sala de estudio…";
+      await sleep(300);
+    }
+    cora.classList.add("on"); vibrar([30, 60, 30]);
+    campanilla([[784, 0], [988, .15], [1175, .3], [1568, .5]]);
+    const b = cora.getBoundingClientRect(); fx(b.left + b.width / 2, b.top + b.height / 2, 60, ["#ff8fab", "#ffd1dc", "#c8323f", "#ffffff"], 1.1);
+    txt.innerHTML = "<b>Te he encontrado.</b> Como siempre.";
+    await sleep(1400); if (!m.isConnected) return;
+    m.querySelector(".tras").hidden = false;
+  };
+  m.querySelector("[data-trav]").onclick = async () => {
+    box.classList.add("borra"); txt.textContent = "Travesura realizada. El mapa vuelve a quedarse en blanco.";
+    campanilla([[987.8, 0], [784, .14], [659.3, .28]]); vibrar(15);
+    await sleep(1300); if (!m.isConnected) return;
+    box.classList.remove("vivo", "abierto"); cora.classList.remove("on"); alv.classList.remove("on");
+    huellas.innerHTML = ""; alv.setAttribute("transform", "translate(160 362)");
+    m.querySelector(".tras").hidden = true; juro.style.display = "";
+    await sleep(1300); box.classList.remove("borra");
+  };
 }
 /* Día 15: la balanza. A la izquierda lo que ella cree (una pluma); a la derecha va cayendo todo lo que hace. */
 const BAL = { x: 160, y: 80, L: 112 };
