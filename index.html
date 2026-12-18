@@ -491,6 +491,29 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 .resp span { display: block; font: italic 15px var(--serif); color: var(--ink-soft); }
 .resp b { display: block; font: 600 24px Caveat, cursive; color: #c8323f; }
 .resp.pop b { animation: sella .45s cubic-bezier(.3,1.6,.5,1) both; }
+.suerte { font: 600 19px Caveat, cursive; color: #c8323f; margin: 0 0 10px; }
+.hielo { margin: 0 0 12px; }
+.hielo svg { display: block; width: 100%; height: auto; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+.hielo .copo-p { animation: nieva var(--t) linear var(--d) infinite; }
+@keyframes nieva { to { transform: translate(-16px, 320px); } }
+.hielo .lleno { opacity: 0; transition: opacity 1.2s; }
+.hielo svg.hecho .lleno { opacity: .35; }
+.entrada { position: relative; display: flex; margin: 14px 0 6px; border-radius: 12px; overflow: hidden; background: linear-gradient(135deg, #eef8ff, #cfe9ff); color: #14213a; box-shadow: 0 6px 18px rgba(20,33,58,.18); }
+.entrada .izq { flex: 1; padding: 14px 16px; display: flex; flex-direction: column; gap: 3px; }
+.entrada small { font: 600 11px var(--mono); letter-spacing: .18em; color: #2f6fc4; }
+.entrada .izq b { font: 600 24px var(--serif); }
+.entrada span { font: 13px var(--mono); color: #3a4a6a; }
+.entrada .talon { width: 74px; border-left: 2px dashed #8fb6dd; display: flex; flex-direction: column; align-items: center; justify-content: center; font: 600 11px var(--mono); letter-spacing: .15em; color: #2f6fc4; }
+.entrada .talon b { font: 700 30px var(--mono); letter-spacing: 0; }
+.entrada.ok::after { content: "¡CONFIRMADO!"; position: absolute; top: 50%; left: 42%; transform: translate(-50%,-50%) rotate(-12deg); border: 3px solid #c8323f; color: #c8323f; padding: 4px 12px; font: 800 20px var(--mono); border-radius: 6px; background: rgba(255,255,255,.75); animation: sellat .5s cubic-bezier(.3,1.6,.5,1) both; }
+@keyframes sellat { from { opacity: 0; transform: translate(-50%,-50%) rotate(-12deg) scale(2.4); } }
+.preg-pat { text-align: center; font: 600 25px Caveat, cursive; margin: 14px 0 0; }
+.resp-pat { position: relative; display: flex; justify-content: center; align-items: center; gap: 14px; min-height: 110px; }
+.resp-pat[hidden] { display: none; }
+.resp-pat .btn { min-width: 96px; text-align: center; }
+.resp-pat [data-si] { background: #c8323f; color: #fff; }
+.resp-pat [data-no] { background: #fff; color: var(--ink); border: 1.5px solid var(--paper-2); transition: transform .25s; touch-action: manipulation; }
+.dicho { text-align: center; font: 600 23px Caveat, cursive; color: #2f6fc4; margin: 8px 0; }
 @media (prefers-reduced-motion: reduce) { .mapa.vivo .tinta, .mapa .cora-m.on { stroke-dashoffset: 0; } .mapa.vivo .rot { opacity: 1; } .mapa .cora-m.on { fill: #c8323f; } }
 
 @media (prefers-reduced-motion: reduce) {
@@ -613,12 +636,13 @@ const DIAS = {
     que: "Una tarde entera para ti", cond: "No te molesto, hago todo lo que necesites y a todo lo que me pidas solo puedo responder que sí.",
     canje: "una tarde entera en la que solo puedes decirme que sí",
     pide: ["¿Me traes un café?", "¿Me haces la cena?", "¿Me das un masaje?", "¿Vemos lo que yo elija?", "¿Me tomas la lección?"] },
-  17: { tipo: "pregunta", titulo: "Clase de Encantamientos", pregunta: "Mañana es el examen. ¿Qué te llevas?",
-        opciones: ["Felix Felicis (suerte líquida)", "Expecto Patronum (contra los nervios)", "Accio aprobado"], correcta: -1,
-        bien: "Buena elección. Aunque te cuento un secreto: no te hace falta magia. Lo llevas preparado." },
-  18: { tipo: "flor", flor: "crisantemo", titulo: "Hoy es tu día",
-        texto: ["Los crisantemos pequeñitos de tu segundo ramo, el detallito para mi niña trabajadora.",
-                "Hoy no te robo más tiempo: respira, confía en todo lo que has estudiado y a por ello. Mucha suerte, Adri."] },
+  17: { tipo: "mapa", titulo: "El mapa del merodeador",
+        texto: ["Da igual en qué rincón te metas a estudiar: yo siempre te voy a encontrar.",
+                "Mañana es el examen y lo llevas preparadísimo. Cuando salgas, ahí voy a estar."] },
+  18: { tipo: "patinar", titulo: "Hoy es mi cumple",
+        texto: ["Hoy cumplo años, y ya sé lo que quiero de regalo: el sábado, tú y yo en la pista de hielo.",
+                "Si te caes, te agarro. Si me caigo yo, te ríes."],
+        suerte: "Y antes de nada: mucha suerte hoy en el examen. Lo vas a hacer genial." },
   19: { tipo: "plan", titulo: "Se acabó el examen",
         texto: ["Hoy toca desconectar: maratón de Harry Potter, mantita y palomitas. Tú eliges por qué película empezamos.",
                 "Prohibido hablar del examen. Travesura realizada."] },
@@ -1438,8 +1462,15 @@ function showDay(d) {
       <div class="hoja izq">El mapa<small>Lunático · Colagusano</small></div><div class="hoja der">del merodeador<small>Canuto · Cornamenta</small></div></div></div>
       <p class="rastro" aria-live="polite">Saca la varita y díselo al pergamino</p>
       <button class="btn juro" data-juro>«Juro solemnemente que mis intenciones son buenas»</button>
-      <div class="tras" hidden>${ps(c.texto)}<div class="vale${store.get("canjeados", []).includes(d) ? " used" : ""}"><div class="por">VALE POR</div><div class="que">${esc(c.que)}</div><div class="cond">${esc(c.cond)}</div></div>
-      <button class="btn" data-canjear>Canjear ahora</button><button class="btn juro" data-trav>Travesura realizada</button></div>`;
+      <div class="tras" hidden>${ps(c.texto)}<button class="btn juro" data-trav>Travesura realizada</button></div>`;
+  if (c.tipo === "patinar") {
+    const ok = store.get("patinar", false);
+    body = `<p class="suerte">${esc(c.suerte)}</p><div class="hielo">${escenaPista()}</div>${ps(c.texto)}
+      <div class="entrada${ok ? " ok" : ""}"><div class="izq"><small>ENTRADA PARA DOS</small><b>Pista de hielo</b><span>Sábado 19 de diciembre</span><span>Tú y yo · patines incluidos</span></div><div class="talon">ADMIT<b>2</b></div></div>
+      <p class="preg-pat">¿Te vienes a patinar conmigo?</p>
+      <div class="resp-pat"${ok ? " hidden" : ""}><button class="btn" data-si>Sí</button><button class="btn" data-no>No</button></div>
+      <div class="tras" ${ok ? "" : "hidden"}><p class="dicho">Pues el sábado nos vemos en la pista.</p><a class="btn" data-avisar target="_blank" rel="noopener">Decírselo a Alvarito</a></div>`;
+  }
   if (c.tipo === "snitch") body = `<div class="snitch-j">${escenaSnitch()}<div class="marcador" aria-hidden="true"><i></i><i></i><i></i></div></div>
       <p class="rastro" aria-live="polite">Atrapa la snitch dorada tres veces y el premio es tuyo</p>
       <button class="btn juro" data-jugar>Empezar el partido</button>
@@ -1448,7 +1479,7 @@ function showDay(d) {
         <div class="pide"><div class="por">Pruébalo: pídeme lo que quieras</div><div class="pedidos">${c.pide.map(p => `<button>${esc(p)}</button>`).join("")}</div>
         <form><input maxlength="90" placeholder="O escríbelo tú…" aria-label="Pídeme lo que quieras"><button>Pedir</button></form><p class="resp" aria-live="polite"></p></div>
         <button class="btn" data-canjear>Canjear ahora</button></div>`;
-  const firma = ["carta", "especial", "plan", "estudio", "akaza", "balanza", "mapa", "snitch"].includes(c.tipo) ? `<div class="firma">${esc(CONFIG.firma)}</div>` : "";
+  const firma = ["carta", "especial", "plan", "estudio", "akaza", "balanza", "mapa", "snitch", "patinar"].includes(c.tipo) ? `<div class="firma">${esc(CONFIG.firma)}</div>` : "";
   m.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="t${d}">
     <button class="x" aria-label="Cerrar">×</button>
     <div class="dia">${ACEBO}${d} de diciembre</div><h2 id="t${d}">${esc(c.titulo)}</h2>${body}${firma}</div>`;
@@ -1499,6 +1530,7 @@ function showDay(d) {
   if (c.tipo === "balanza") pesar(m, c.pesos);
   if (c.tipo === "mapa") merodear(m);
   if (c.tipo === "snitch") quidditch(m);
+  if (c.tipo === "patinar") patinar(m);
   if (c.tipo === "akaza") {
     const notas = [1046.5, 1174.7, 1318.5, 1568, 1760, 2093], paletas = [["#ff8fab", "#ffd1dc", "#fff"], ["#ffd166", "#fff3c4", "#fff"], ["#8fd3ff", "#e0f4ff", "#fff"], ["#c8323f", "#ff8fab", "#ffd166"]];
     m.querySelector(".akaza svg").onclick = e => {
@@ -1654,7 +1686,95 @@ function quidditch(m) {
   m.querySelectorAll(".pedidos button").forEach(b => b.onclick = () => pedir(b.textContent));
   const f = m.querySelector(".pide form"); f.onsubmit = e => { e.preventDefault(); pedir(f.querySelector("input").value); f.querySelector("input").value = ""; };
 }
-/* Día 16 (sin usar por ahora): el mapa del merodeador. Se despliega, la tinta dibuja el castillo y las huellas de Alvarito van hasta Adri */
+/* Día 18: su cumple. Pista de hielo con los dos patinando y dibujando un corazón; entrada para el sábado con un «No» que huye */
+function escenaPista() {
+  const R = rng(18); let nieve = "", luces = "";
+  for (let i = 0; i < 34; i++) nieve += `<circle class="copo-p" style="--d:${(-R() * 9).toFixed(2)}s;--t:${(6 + R() * 5).toFixed(1)}s" cx="${(R() * 330).toFixed(1)}" cy="-6" r="${(.7 + R() * 1.3).toFixed(1)}" fill="#fff" opacity=".85"/>`;
+  const COL = ["#ff4f7b", "#ffd166", "#7fd1ff", "#7ee08a"];
+  for (let i = 0; i <= 32; i++) { const x = i * 10, y = 16 + 16 * Math.sin(Math.PI * (x % 160) / 160); luces += `<circle class="brillo" style="--d:${(-i * .37).toFixed(2)}s" cx="${x}" cy="${(y + 3).toFixed(1)}" r="2.6" fill="${COL[i % 4]}"/>`; }
+  const corazon = "M160 252 C122 234 72 208 95 191 C114 177 150 185 160 206 C170 185 206 177 225 191 C248 208 198 234 160 252Z";
+  return `<svg viewBox="0 0 320 300" role="img" aria-label="Una pista de hielo de noche con luces de Navidad: Adri y Alvarito patinan de la mano y dibujan un corazón en el hielo">
+  <defs>
+    <linearGradient id="piC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1330"/><stop offset="1" stop-color="#2c2f63"/></linearGradient>
+    <radialGradient id="piH" cx=".5" cy=".4" r=".7"><stop offset="0" stop-color="#f6fcff"/><stop offset="1" stop-color="#b9dcf3"/></radialGradient>
+  </defs>
+  <rect width="320" height="300" fill="url(#piC)"/>
+  <path d="M0 0 Q80 32 160 0 Q240 32 320 0" fill="none" stroke="#3a3f5e" stroke-width="1"/>${luces}
+  <path d="M0 190 V150 h22 v-16 h18 v22 h16 v-30 h20 v24 h14 v-12 h24 v34 h16 v-20 h22 v12 h18 v-26 h20 v30 h14 v-14 h22 v18 h18 v-24 h20 v28 h16 v-10 h20 V190Z" fill="#161a3a"/>
+  <g fill="#ffd166" opacity=".55"><rect x="27" y="140" width="3" height="4"/><rect x="62" y="132" width="3" height="4"/><rect x="104" y="150" width="3" height="4"/><rect x="190" y="148" width="3" height="4"/><rect x="232" y="146" width="3" height="4"/></g>
+  <path d="M296 92 L276 128 h10 L268 156 h12 L262 184 h68 L312 156 h12 L306 128 h10Z" fill="#1e6b46"/>
+  <path d="M272 140 Q296 150 318 138 M268 166 Q296 178 326 164" stroke="#ffd166" stroke-width="1.2" fill="none" opacity=".8"/>
+  <path d="M296 80 l3 7 7 .5 -5.5 4.5 2 7 -6.5 -4 -6.5 4 2 -7 -5.5 -4.5 7 -.5Z" fill="#ffd166"/>
+  <ellipse cx="160" cy="224" rx="154" ry="66" fill="#c8323f"/>
+  <ellipse cx="160" cy="226" rx="146" ry="59" fill="url(#piH)"/>
+  <g opacity=".3"><ellipse cx="70" cy="214" rx="18" ry="4" fill="#ff8fab"/><ellipse cx="250" cy="212" rx="20" ry="4" fill="#7fd1ff"/><ellipse cx="150" cy="268" rx="30" ry="5" fill="#ffd166"/></g>
+  <rect x="122" y="152" width="76" height="14" rx="3" fill="#c8323f" stroke="#fff" stroke-width="1"/>
+  <text x="160" y="162.5" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.5" font-weight="600" fill="#fff" letter-spacing="1">PISTA DE HIELO</text>
+  <path class="lleno" d="${corazon}" fill="#ff8fab"/>
+  <path class="ruta" d="${corazon}" fill="none"/>
+  <path class="traza" d="${corazon}" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>
+  <g class="pareja" transform="translate(160 252)"><g transform="rotate(-5)">
+    <path d="M-15 0 h10 M3 0 h11" stroke="#9aa8b8" stroke-width="1.4" stroke-linecap="round"/>
+    <path d="M-12 -2 v-12 M-8 -2 v-12 M7 -2 v-13 M11 -2 v-13" stroke="#2b2b3a" stroke-width="2.6" stroke-linecap="round"/>
+    <rect x="-14" y="-4" width="8" height="4" rx="1.5" fill="#fff"/><rect x="5" y="-4" width="8" height="4" rx="1.5" fill="#fff"/>
+    <path d="M-15 -13 L-4 -13 L-6 -29 L-13 -29Z" fill="#c8323f"/>
+    <path d="M4 -14 L15 -14 L13 -31 L6 -31Z" fill="#23345e"/>
+    <path d="M-5 -24 Q0 -21 5 -24" stroke="${ADRI.piel}" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    <path d="M6 -31 h7 l-1 3 h-5Z M8 -28 v7 h3 v-7" fill="#9b2a3c"/><path d="M8 -26 h3 M8 -23 h3" stroke="#e8c36a" stroke-width="1"/>
+    <path d="M-15 -34 Q-17 -22 -16 -16 L-11 -18 L-11 -30Z" fill="${ADRI.pelo}"/>
+    <circle cx="-9.5" cy="-33" r="4.6" fill="${ADRI.piel}"/>
+    <path d="M-14.5 -33 a5 5 0 0 1 10 -1.5 Q-8 -37 -14.5 -33Z" fill="${ADRI.pelo}"/>
+    <circle cx="9.5" cy="-35" r="4.8" fill="${ADRI.piel}"/>
+    <path d="M4.6 -35.5 a5 5 0 0 1 9.8 0 Q10 -39 4.6 -35.5Z" fill="#2a1c14"/>
+  </g></g>
+  ${nieve}
+</svg>`;
+}
+function patinar(m) {
+  const svg = m.querySelector(".hielo svg"), ruta = svg.querySelector(".ruta"), traza = svg.querySelector(".traza"), par = svg.querySelector(".pareja");
+  const L = ruta.getTotalLength(); traza.style.strokeDasharray = L; traza.style.strokeDashoffset = L;
+  let s = 0, last = 0, hecho = false, px = 160, dir = 1;
+  const paso = t => {
+    if (!m.isConnected) return;
+    const dt = Math.min(50, t - (last || t)); last = t; s += dt * L / 7500;
+    if (!hecho && s >= L) {
+      hecho = true; svg.classList.add("hecho"); traza.style.strokeDashoffset = 0;
+      campanilla([[1046.5, 0], [1318.5, .12], [1568, .24], [2093, .4]]); vibrar([20, 40, 20]);
+      const b = svg.getBoundingClientRect(); fx(b.left + b.width / 2, b.top + b.height * .73, 50, ["#ff8fab", "#ffffff", "#7fd1ff", "#ffd166"]);
+    }
+    const p = ruta.getPointAtLength(s % L), k = .8 + (p.y - 180) / 72 * .3;
+    if (Math.abs(p.x - px) > .3) dir = p.x < px ? -1 : 1; px = p.x;
+    par.setAttribute("transform", `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) scale(${(dir * k).toFixed(2)} ${k.toFixed(2)})`);
+    if (!hecho) traza.style.strokeDashoffset = L - s;
+    requestAnimationFrame(paso);
+  };
+  requestAnimationFrame(paso);
+  /* La entrada: el «Sí» acepta; el «No» se escapa y al final también dice que sí */
+  const resp = m.querySelector(".resp-pat"), no = m.querySelector("[data-no]"), FRASES = ["¿Seguro?", "Ni lo intentes", "Es mi cumple…", "Este botón está roto"];
+  m.querySelector("[data-avisar]").href = `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent("¡Sí! El sábado nos vamos a patinar. Y feliz cumple.")}`;
+  const acepta = () => {
+    store.set("patinar", true); resp.hidden = true; m.querySelector(".entrada").classList.add("ok"); m.querySelector(".tras").hidden = false;
+    campanilla([[784, 0], [988, .12], [1175, .24], [1568, .4], [2093, .6]]); vibrar([40, 60, 40, 60, 120]);
+    const b = m.querySelector(".entrada").getBoundingClientRect(); fx(b.left + b.width / 2, b.top + b.height / 2, 80, ["#7fd1ff", "#ffffff", "#ffd166", "#ff8fab"], 1.3);
+  };
+  m.querySelector("[data-si]").onclick = acepta;
+  let huidas = 0, tHuye = 0, nx = 0, ny = 0;
+  const huye = () => {
+    if (performance.now() - tHuye < 350) return; tHuye = performance.now();
+    if (huidas >= FRASES.length) { no.textContent = "Sí"; no.style.transform = ""; no.onpointerenter = no.onpointerdown = null; no.onclick = acepta; return; }
+    no.textContent = FRASES[huidas++]; vibrar(8);
+    const r = resp.getBoundingClientRect(), si = m.querySelector("[data-si]").getBoundingClientRect();
+    const a = no.getBoundingClientRect(), b = { left: a.left - nx, top: a.top - ny, width: a.width, height: a.height };
+    for (let i = 0; i < 30; i++) { // busca un sitio dentro de la caja que no tape el «Sí»
+      nx = r.left + Math.random() * (r.width - b.width) - b.left; ny = (Math.random() - .5) * 70;
+      const l = b.left + nx, t = b.top + ny;
+      if (l + b.width < si.left - 6 || l > si.right + 6 || t + b.height < si.top - 6 || t > si.bottom + 6) break;
+    }
+    no.style.transform = `translate(${nx.toFixed(0)}px, ${ny.toFixed(0)}px)`;
+  };
+  no.onpointerenter = huye; no.onpointerdown = huye;
+}
+/* Día 17: el mapa del merodeador. Se despliega, la tinta dibuja el castillo y las huellas de Alvarito van hasta Adri */
 function escenaMapa() {
   const T = (d, x, y, t, s = 10, extra = "") => `<text class="rot" style="--d:${d}s" x="${x}" y="${y}" text-anchor="middle" font-family="Fraunces, serif" font-style="italic" font-size="${s}" fill="#4a2e1a" ${extra}>${t}</text>`;
   const L = (d, p, w = 1.3) => `<path class="tinta" style="--d:${d}s" pathLength="1" d="${p}" fill="none" stroke="#4a2e1a" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
@@ -1675,7 +1795,7 @@ function escenaMapa() {
     ${L(.6, "M196 204 H300 V262 H196Z")}${L(1.2, "M228 234 H268 M224 226 v16 M272 226 v16 M218 230 v8 M278 230 v8", 1.4)}${T(2, 248, 256, "Gimnasio")}
     ${L(.9, "M136 252 h10 v-8 h10 v-8 h10 v-8 h10 v-8", 1)}
     ${L(1.1, "M150 330 V262 M170 330 V262 M150 205 V176 H226 V160 M170 205 V192 H246 V160", .7)}
-    ${L(.3, "M120 330 H150 M170 330 H200 V370 H120Z")}${T(1.5, 136, 354, "Entrada", 9)}
+    ${L(.3, "M150 330 H120 V370 H200 V330 H170")}${T(1.5, 136, 354, "Entrada", 9)}
     ${L(1.3, "M30 300 q10 -6 20 0 t20 0 t20 0 t20 0 M30 314 q10 -6 20 0 t20 0 t20 0 t20 0 M30 328 q10 -6 20 0 t20 0 t20 0 t20 0", .8)}${T(2.2, 70, 348, "Lago negro", 9)}
     ${L(1.4, "M270 300 V340 M250 320 H290 M270 300 l-4 10 h8z", .8)}${T(2.2, 270, 296, "N", 8)}
     <g class="rot" style="--d:2.6s">${nombre(40, 118, "Hermione Granger")}</g>
@@ -1705,6 +1825,7 @@ async function merodear(m) {
     txt.textContent = "El pergamino te ha reconocido…";
     box.classList.remove("borra"); box.classList.add("abierto");
     await sleep(1400); if (!m.isConnected) return;
+    box.querySelector(".tapa").style.display = "none"; // las hojas abiertas sobresalen y crean scroll lateral
     box.classList.add("vivo"); txt.textContent = "La tinta empieza a dibujar el castillo…";
     await sleep(4200); if (!m.isConnected) return;
     txt.textContent = "Alguien acaba de entrar en el mapa…";
@@ -1730,6 +1851,7 @@ async function merodear(m) {
     box.classList.add("borra"); txt.textContent = "Travesura realizada. El mapa vuelve a quedarse en blanco.";
     campanilla([[987.8, 0], [784, .14], [659.3, .28]]); vibrar(15);
     await sleep(1300); if (!m.isConnected) return;
+    box.querySelector(".tapa").style.display = ""; await sleep(30);
     box.classList.remove("vivo", "abierto"); cora.classList.remove("on"); alv.classList.remove("on");
     huellas.innerHTML = ""; alv.setAttribute("transform", "translate(160 362)");
     m.querySelector(".tras").hidden = true; juro.style.display = "";
